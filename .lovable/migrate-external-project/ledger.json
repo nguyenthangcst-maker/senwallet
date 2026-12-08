@@ -1,0 +1,11 @@
+[
+ {"capability":"code","source":"server.js, core.js, chain.js, public/index.html","outcome":"ported; screens served unchanged at /, API at /api/*","status":"done","next_action":"test end to end on BSC testnet"},
+ {"capability":"schema","source":"data/db.json","outcome":"one JSON ledger document in sen_ledger with versioned saves","status":"done","next_action":""},
+ {"capability":"records","source":"data/db.json","outcome":"migrate","status":"pending","next_action":"user uploads db.json"},
+ {"capability":"auth identities","source":"app's own email/password + cookie sessions","outcome":"kept the app's own accounts so existing passwords keep working","status":"done","next_action":"comes with db.json import"},
+ {"capability":"authorization","source":"admin password + SETUP_TOKEN","outcome":"kept","status":"done","next_action":""},
+ {"capability":"secrets","source":".env","outcome":"MASTER_KEY, NODEREAL_API_KEY, SETUP_TOKEN saved","status":"done","next_action":""},
+ {"capability":"schedules","source":"in-process timers","outcome":"/api/public/tick every minute","status":"done","next_action":"verify after publish"},
+ {"capability":"external providers","source":"NodeReal RPC, Binance prices","outcome":"preserved","status":"unverified","next_action":"check Binance is reachable from hosting"},
+ {"capability":"verification","source":"","outcome":"page and API respond; no on-chain test","status":"pending","next_action":"testnet run"}
+]

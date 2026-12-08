@@ -45,3 +45,11 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## SEN Wallet architecture
+
+- The wallet UI is the original single HTML page (`src/server/sen/page.html`) served by `src/routes/index.tsx`; keep it as-is unless asked, since it was migrated verbatim.
+- The ledger is one JSON document in `public.sen_ledger` (row 1), saved through `sen_save` with a version check; every change goes through `mutate()` in `app.server.js`. Why: keeps the original single-process, all-or-nothing ledger semantics without a long-running server.
+- Background work (deposits, withdrawals, rewards, wallet collection) runs from `/api/public/tick`, called every minute by a managed schedule; a lease in the ledger prevents overlapping ticks.
+- A withdrawal's signed transaction is saved to the ledger before it is broadcast. Why: a retry must never pay twice.
+- The app keeps its own email/password accounts and cookie sessions instead of Cloud auth. Why: migrated users keep their existing passwords.
