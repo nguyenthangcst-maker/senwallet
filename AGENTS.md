@@ -53,3 +53,4 @@ Common findings:
 - Background work (deposits, withdrawals, rewards, wallet collection) runs from `/api/public/tick`, called every minute by a managed schedule; a lease in the ledger prevents overlapping ticks.
 - A withdrawal's signed transaction is saved to the ledger before it is broadcast. Why: a retry must never pay twice.
 - The app keeps its own email/password accounts and cookie sessions instead of Cloud auth. Why: migrated users keep their existing passwords.
+- Ledger setting changes must preserve the versioned save contract, and referral tests exercise `actions.buyShares` against the core ledger. Why: UI copy alone must not diverge from actual credits.

@@ -26,7 +26,7 @@ function newPool() { return { acc: 0, hold: 0, total: 0, src: { task: 0, swap: 0
 function emptyDB() {
   return {
     users: {}, sessions: {}, log: [], seen: {}, cursor: 0, admin: null, pool: newPool(),
-    settings: { nodePrice: 10, nodeRef: 10, wdLimit: 3, wd: {}, tasks: defaultTasks(), autoOn: true, sweepMin: 5 },
+    settings: { nodePrice: 10, nodeRef: 3.5, wdLimit: 3, wd: {}, tasks: defaultTasks(), autoOn: true, sweepMin: 5 },
   };
 }
 

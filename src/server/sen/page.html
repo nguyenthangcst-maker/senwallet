@@ -700,14 +700,14 @@ function nodeModal(){
    var max=Math.max(0,Math.min(I.left,Math.floor(S.usdt/NODE.price+1e-9)));
    m.innerHTML=brand('<button class="x" data-close aria-label="Close">✕</button><div class="nd">'+NODE_ICON+'<div><h3 style="margin:0">SuperNode</h3><span class="chip '+(N.shares?'ok':'no')+'">'+(N.shares?'Earning now':'No shares yet')+'</span></div></div>'+
    '<div class="cols"><div class="col">'+
-   '<div class="nhero"><span class="lbl">Total earned</span><b class="num" id="ne"></b><div class="lbl">'+(N.shares?'Next payout (07:00 Vietnam time) in <b id="nn">—</b>':'Buy a share to start earning')+'</div></div>'+
+   '<div class="nhero"><span class="lbl">Total earned</span><b class="num" id="ne"></b><div class="lbl">'+(N.shares?'Next payout (00:00 UTC) in <b id="nn">—</b>':'Buy a share to start earning')+'</div></div>'+
    '<div class="tiles num"><div><span class="lbl">Your shares</span><b>'+ni(N.shares)+'</b></div><div><span class="lbl">APY</span><b class="up">'+f(nodeApy(),2)+'%</b></div><div><span class="lbl">Last payout / share</span><b>'+f(I.perShareLast,4)+'</b></div></div>'+
    '<div class="panel"><div class="sw-h"><span class="lbl">Shares sold</span><span class="lbl num">'+ni(tot)+' / '+ni(I.cap)+'</span></div><div class="bar"><i style="width:'+used+'%"></i></div>'+
    '<div class="tiles num flat" style="margin-top:10px"><div><span class="lbl">Pool today (USDT)</span><b class="gold">'+f(I.today,4)+'</b></div><div><span class="lbl">Pool total (USDT)</span><b>'+f(I.total,2)+'</b></div></div>'+
-   '<div class="note">Today\'s pool is shared equally by the shares sold and paid at 00:00 UTC (07:00 Vietnam time) the next day. APY changes every day and is not guaranteed.</div>'+(I.days&&I.days.length?'<div class="note num" style="margin-top:6px">'+I.days.slice(-5).reverse().map(function(d){return d.k+': '+f(d.apy,1)+'% APY'}).join(' · ')+'</div>':'')+'</div>'+
+   '<div class="note">Today\'s pool is shared equally by the shares sold and paid at 00:00 UTC the next day. APY changes every day and is not guaranteed.</div>'+(I.days&&I.days.length?'<div class="note num" style="margin-top:6px">'+I.days.slice(-5).reverse().map(function(d){return d.k+': '+f(d.apy,1)+'% APY'}).join(' · ')+'</div>':'')+'</div>'+
    '</div><div class="col">'+
    '<div class="panel"><b>Pay me in</b><div class="seg" id="pp"><button data-p="usdt" class="'+(!sw?'on':'')+'" type="button">USDT</button><button data-p="swc" class="'+(sw?'on':'')+'" type="button">SWC <span class="chip ok">+20%</span></button></div>'+
-   '<div class="tiles num flat"><div><span class="lbl">Per day</span><b class="gold">'+amt(perDay,2)+'</b></div><div><span class="lbl">Per 30 days</span><b>'+amt(perDay*30,2)+'</b></div></div><div class="note">Estimate at the last payout. Paid daily at 07:00 Vietnam time.</div></div>'+
+   '<div class="tiles num flat"><div><span class="lbl">Per day</span><b class="gold">'+amt(perDay,2)+'</b></div><div><span class="lbl">Per 30 days</span><b>'+amt(perDay*30,2)+'</b></div></div><div class="note">Estimate at the last payout. Paid daily at 00:00 UTC.</div></div>'+
    '<div class="panel"><div class="sw-h"><b>Buy shares</b><span class="lbl num">'+NODE.price+' USDT each · '+ni(I.left)+' left</span></div>'+
    '<div class="stepper"><button class="btn" data-step="-1" type="button" aria-label="Fewer shares">−</button><input class="inp num" id="by" inputmode="numeric" value="'+esc(buy)+'" aria-label="Number of shares"><button class="btn" data-step="1" type="button" aria-label="More shares">+</button></div>'+
    '<div class="presets">'+[1,5,10].map(function(n){return '<button type="button" data-q="'+n+'">'+n+'</button>'}).join('')+'<button type="button" data-q="'+max+'">Max</button></div>'+
@@ -752,7 +752,7 @@ function rng(seed){var x=parseInt(seed,10)||1;return function(){x=(x*1664525+101
 function $(s,r){return (r||document).querySelector(s)}
 
 /* ---------- state comes from the server; the browser holds a read-only copy ---------- */
-var DB={users:{},settings:{tasks:[],wd:{},wdLimit:3,nodeRef:10,nodePrice:10},log:[],total:0,node:null};
+var DB={users:{},settings:{tasks:[],wd:{},wdLimit:3,nodeRef:3.5,nodePrice:10},log:[],total:0,node:null};
 var A=null,S=null,FILTER='all',LAST='',CONFS=15;
 var DEF_COINS=JSON.parse(JSON.stringify(COINS));
 function api(url,body){
@@ -1505,7 +1505,7 @@ function landing(){
  var tasks=Object.keys(TYPES).map(function(k){var m=0;TASKS.forEach(function(t){if(t.type===k&&t.usdt>m)m=t.usdt});return '<div class="lp-card" style="padding:16px"><span class="tag">'+PI[k]+'</span><h3>'+TYPES[k]+'</h3><p class="gold num">Up to '+f(m)+' USDT</p></div>'}).join('');
  var earn3=[
   ['Tasks and levels','Tasks and daily check-ins give XP. Higher levels add up to +'+LEVELS[4].b+'% to task rewards.'],
-  ['SuperNode','Only '+ni(NODE.cap)+' shares exist, at '+NODE.price+' USDT each. The pool of each day is shared equally by the shares sold and paid at 07:00 Vietnam time the next day. The APY changes every day and is not guaranteed.'],
+  ['SuperNode','Only '+ni(NODE.cap)+' shares exist, at '+NODE.price+' USDT each. The pool of each day is shared equally by the shares sold and paid at 00:00 UTC the next day. The APY changes every day and is not guaranteed.'],
   ['Referrals','Earn '+LEVELS[0].ref+'% to '+LEVELS[4].ref+'% commission, plus 1 Diamond for every 1 USDT your friends earn and '+DB.settings.nodeRef+'% when they buy SuperNode shares.']
  ].map(function(x){return '<div class="lp-card"><h3 style="margin-top:0">'+x[0]+'</h3><p class="mut">'+x[1]+'</p></div>'}).join('');
  var lv=d?'<div class="card" style="margin-top:16px"><table><thead><tr><th>Level</th><th>XP required</th><th class="r">Task bonus</th><th class="r">Referral commission</th></tr></thead><tbody>'+LEVELS.map(function(L,i){return '<tr><td><span class="lvr">'+lvIcon(i,28)+'<b>'+L.n+'</b></span></td><td class="num">'+ni(L.xp)+' XP</td><td class="r up num">+'+L.b+'%</td><td class="r num">'+L.ref+'%</td></tr>'}).join('')+'</tbody></table></div>'
