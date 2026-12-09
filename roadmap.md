@@ -1,5 +1,7 @@
 # Current tasks
 
-- [x] Display SuperNode payout times as 00:00 UTC without Vietnam-time annotations.
-- [x] Apply the 3.5% share-purchase referral bonus to the saved ledger and defaults.
-- [x] Verify referral calculations and run lint and app checks.
+- [ ] Add secure admin account deletion and return held shares to available inventory.
+- [ ] Publish whitepaper and roadmap with the supplied SWC allocation and sale dates.
+- [ ] Let admin save the public SWC contract address and listing date.
+- [ ] Confirm share-ratio timing before implementing daily SWC allocation.
+- [ ] Test account deletion, settings validation and public pages; run lint and app checks.

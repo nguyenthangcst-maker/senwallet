@@ -657,16 +657,17 @@ function lvIcon(i,px){
 
 /* ---------- SWC pricing and listing countdown ---------- */
 var SWC_PRICE=0.1;
-var LISTING=new Date('2028-01-01T15:00:00+07:00').getTime();
-var LISTING_TXT='01 Jan 2028, 15:00 (UTC+7)';
-function cdShort(){var d=LISTING-Date.now();if(d<=0)return 'Listed';var s=Math.floor(d/1000),z=function(n){return n<10?'0'+n:''+n};return Math.floor(s/86400)+'d '+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60)}
+var LISTING=0;
+var LISTING_TXT='Chưa công bố';
+function cdShort(){if(!LISTING)return 'Chưa công bố';var d=LISTING-Date.now();if(d<=0)return 'Đã đến ngày dự kiến';var s=Math.floor(d/1000),z=function(n){return n<10?'0'+n:''+n};return Math.floor(s/86400)+'d '+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60)}
 function cdTag(){return '<span class="cdt" title="Time until listing">'+svgi(ICO.history)+'<span data-cds>'+cdShort()+'</span></span>'}
 function tickCd(){
  var t=cdShort();document.querySelectorAll('[data-cds]').forEach(function(el){el.textContent=t});
  var els=document.querySelectorAll('[data-cd]');if(!els.length)return;
  var d=LISTING-Date.now();
  var h;
- if(d<=0)h='<div class="cb"><b>Listed</b><span>SWC</span></div>';
+ if(!LISTING)h='<div class="cb"><b>Chưa công bố</b><span>Ngày niêm yết</span></div>';
+ else if(d<=0)h='<div class="cb"><b>Đã đến ngày dự kiến</b><span>Không xác nhận đã niêm yết</span></div>';
  else{
   var s=Math.floor(d/1000),dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60,z=function(n){return n<10?'0'+n:''+n};
   h='<div class="cb"><b>'+dd+'</b><span>Days</span></div><div class="cb"><b>'+z(hh)+'</b><span>Hours</span></div><div class="cb"><b>'+z(mm)+'</b><span>Min</span></div><div class="cb"><b>'+z(ss)+'</b><span>Sec</span></div>';
@@ -761,6 +762,7 @@ function api(url,body){
 }
 function applySettings(){
  var s=DB.settings;
+ LISTING=s.swcListingDate?Date.parse(s.swcListingDate+'T00:00:00Z'):0;LISTING_TXT=s.swcListingDate?s.swcListingDate+' · 00:00 UTC':'Chưa công bố';
  NODE.price=s.nodePrice;WD_LIMIT=s.wdLimit;if(DB.node){NODE.cap=DB.node.cap;SWAP_FEE=DB.node.swapFee}
  TASKS=s.tasks.filter(function(t){return !t.off});
  COINS.forEach(function(c){var base=DEF_COINS.filter(function(x){return x.sym===c.sym})[0];c.nets.forEach(function(x,i){var o=s.wd[c.sym+':'+x.n]||base.nets[i];x.min=o.min;x.fee=o.fee})});
@@ -1221,6 +1223,7 @@ function accountModal(edit){
  '<div class="pf-ref"><div class="grow"><span class="lbl">Invite link</span><span id="pfl" style="font-size:12px">'+esc(refLink(S.ref))+'</span></div><button class="btn sm pri" id="pflc" type="button">Copy</button></div>'+
  '</div><div class="col">'+
  '<div class="panel"><div class="sw-h"><b>Linked accounts</b><span class="chip '+(linked===LK.length?'ok':'no')+'">'+linked+' / '+LK.length+'</span></div><p class="note" style="margin:4px 0 4px">Needed to verify social tasks.</p>'+rows+'</div>'+
+ '<div class="panel"><b>Tài liệu công khai</b><p><a href="/whitepaper">Sách trắng SWC</a> · <a href="/roadmap">Roadmap</a></p></div>'+
  '<button class="btn block pf-out" id="lo" type="button">Log out</button></div></div>',
  function(m){
   m.classList.add('full');
@@ -1456,7 +1459,7 @@ function authModal(mode){
 }
 function landing(){
  var d=DESK.matches;
- var links=[['features','Features'],['markets','Markets'],['security','Safety'],['earn','Earn'],['swc','SWC'],['faq','FAQ']];
+ var links=[['features','Features'],['markets','Markets'],['security','Safety'],['earn','Earn'],['swc','SWC'],['documents','Sách trắng & Roadmap'],['faq','FAQ']];
  var navA=links.map(function(l){return '<a href="#'+l[0]+'">'+l[1]+'</a>'}).join('');
  var brandA='<a class="brand" href="#top"><img src="'+LOGO+'" alt="">SEN Wallet</a>';
  var listed=COINS.filter(function(c){return !c.unlisted});
@@ -1535,6 +1538,8 @@ function landing(){
  '<section class="lp-sec" id="security"><div class="wrap'+(d?' split':'')+'"><div><h2 class="lp-h2">Built to help you avoid mistakes</h2><p class="lp-sub">Crypto transfers cannot be undone, so the wallet checks and tells you before you send.</p></div><div'+(d?' class="g2"':'')+'>'+safeHtml+'</div></div></section>'+
  sec('earn',true,'Earn while you hold','Optional ways to add to your balance.',(d?'<div class="g5">'+tasks+'</div><div class="g3" style="margin-top:16px">'+earn3+'</div>':'<div class="swipe">'+tasks.replace(/padding:16px/g,'padding:16px;flex-basis:46%')+'</div><div class="g3" style="margin-top:8px">'+earn3+'</div>')+lv)+
  '<section class="lp-sec" id="swc"><div class="wrap"><div class="swc"><div><h2 class="lp-h2">SEN Wallet Coin</h2><p class="mut" style="margin:0">The coin of the SEN Wallet project, shown at $'+f(SWC_PRICE,2)+' before listing.</p><ul><li>Exchange referral Diamonds for SWC</li><li>Take SuperNode rewards in SWC with a 20% boost</li><li>Pay withdrawal fees in SWC and receive the full amount</li></ul></div><div><span class="lbl">Planned listing: '+LISTING_TXT+'</span><div data-cd class="cd"></div><button class="btn pri block lg" data-auth="reg">Join SEN Wallet</button></div></div></div></section>'+
+ sec('documents',true,'Sách trắng & Roadmap','Kế hoạch SWC công khai: 500.000 SWC tổng cung.',
+ '<div class="g3"><div class="lp-card"><h3>Sách trắng SWC</h3><p class="mut">Phân bổ 100% tổng cung; 55% (275.000 SWC) dành cho người giữ shares.</p><a class="btn pri" href="/whitepaper">Đọc sách trắng</a></div><div class="lp-card"><h3>Roadmap</h3><p class="mut">Public Sale: 01–25/02/2027. Phân bổ hàng ngày trong 12 tháng sau ngày niêm yết.</p><a class="btn" href="/roadmap">Xem Roadmap</a></div><div class="lp-card"><h3>Hợp đồng SWC · BEP20</h3><p class="mut" style="overflow-wrap:anywhere">'+(DB.settings.swcContract?'<a href="https://bscscan.com/address/'+esc(DB.settings.swcContract)+'" target="_blank" rel="noopener noreferrer">'+esc(DB.settings.swcContract)+'</a>':'Chưa công bố — admin sẽ cập nhật')+'</p><p class="note">Công bố địa chỉ không tự mở nạp/rút SWC trên chuỗi.</p></div></div>')+
  sec('how',true,'Start in three steps','From sign-up to your first transfer.','<div class="g3">'+steps+'</div>')+
  '<section class="lp-sec" id="faq"><div class="wrap narrowp faq"><h2 class="lp-h2">Questions</h2>'+faq+'</div></section>'+
  '<section class="lp-sec alt"><div class="wrap center"><h2 class="lp-h2">Open your SEN Wallet</h2><p class="lp-sub" style="margin-inline:auto">Free to create. All your coins in one place.</p><button class="btn pri lg" data-auth="reg">Create free wallet</button></div></section>'+
@@ -1633,7 +1638,8 @@ function userModal(uid){
  '<div class="panel">'+kv('Level',LEVELS[li].n+' · '+ni(u.xp)+' XP')+kv('Referral code',u.ref,true)+kv('Invited by',r?r.name+' ('+r.email+')':'—')+kv('Friends invited',friendsOf(u).length)+kv('SuperNode shares',u.node.shares)+kv('Diamonds',u.diamonds)+Object.keys(u.linked).map(function(k){return kv(TYPES[k],u.linked[k])}).join('')+'</div>'+
  '<div class="panel"><b>Balances</b>'+hold+'</div></div><div class="col">'+
  '<form class="panel" id="adj" novalidate><b>Adjust balance</b><div class="inrow" style="margin-top:10px"><select class="inp" id="ac" style="width:110px" aria-label="Coin">'+COINS.map(function(c){return '<option value="'+c.sym+'">'+sy(c.sym)+'</option>'}).join('')+'</select><input class="inp num" id="aa" placeholder="+10 or -5" aria-label="Amount"></div><input class="inp" id="ar" placeholder="Reason (the user sees this)" style="margin-top:8px" aria-label="Reason"><div class="err" id="ae"></div><button class="btn pri block" type="submit" style="margin-top:8px">Apply</button></form>'+
- '<button class="btn block pf-out" id="lk" type="button">'+(u.locked?'Unlock account':'Lock account')+'</button>'+
+ (u.locked?'<button class="btn block" id="lk" type="button">Unlock account</button>':'')+
+ '<button class="btn block pf-out" id="deluser" type="button">Xóa tài khoản vĩnh viễn</button><p class="note">Trả lại '+u.node.shares+' shares để hệ thống bán lại, không hoàn tiền mua shares. Xử lý hết tiền, thưởng chưa nhận, nhiệm vụ và giao dịch chờ trước khi xóa. Diamonds sẽ bị xóa.</p>'+
  '<div class="panel"><b>Latest activity</b>'+(u.tx.slice(0,15).map(function(x){return '<div class="row"><div class="grow"><div class="t">'+esc(x.title)+'</div><div class="r"><span>'+dt(x.at)+'</span>'+stChip(x.st)+'</div></div><b class="num" style="font-size:13px;text-align:right">'+esc(txAmtText(x))+'</b></div>'}).join('')||'<div class="empty">No activity.</div>')+'</div></div></div>',
  function(m){
   m.classList.add('full');
@@ -1652,7 +1658,8 @@ function userModal(uid){
    e.preventDefault();var er=m.querySelector('#ae');
    adminDo('adjust',{uid:uid,coin:m.querySelector('#ac').value,amount:Number(m.querySelector('#aa').value.trim()),reason:m.querySelector('#ar').value.trim()},'Balance updated',function(msg){er.textContent=msg});
   });
-  m.querySelector('#lk').addEventListener('click',function(){adminDo('lock',{uid:uid,locked:!u.locked},u.locked?'Account unlocked':'Account locked')});
+  var unlock=m.querySelector('#lk');if(unlock)unlock.addEventListener('click',function(){adminDo('lock',{uid:uid,locked:false},'Account unlocked')});
+  m.querySelector('#deluser').addEventListener('click',function(){askModal('Xóa tài khoản vĩnh viễn','Xóa thông tin đăng nhập, ví và lịch sử của tài khoản; trả lại '+u.node.shares+' shares để bán lại. Không thể hoàn tác.','Nhập chính xác email '+u.email,'','Xác nhận xóa',function(value,fail){adminDo('deleteUser',{uid:uid,confirmation:value},'Đã xóa tài khoản và trả shares về hệ thống',fail)})});
  });
 }
 function aTasks(){
@@ -1677,12 +1684,13 @@ function aSettings(){
   nets+='<details class="anet" data-key="'+k+'"><summary>'+mk(c.sym)+'<span class="grow">'+sy(c.sym)+' · '+NETS[x.n].label+'</span><span class="chip '+(k==='USDT:bep'?'ok':'no')+'">'+(k==='USDT:bep'?'Automatic':'Manual')+'</span></summary><div class="inrow"><div class="fld" style="flex:1"><label>Min withdrawal</label><input class="inp num" data-f="min" inputmode="decimal" value="'+x.min+'"></div><div class="fld" style="flex:1"><label>Fee</label><input class="inp num" data-f="fee" inputmode="decimal" value="'+x.fee+'"></div></div></details>'})});
  return '<form id="sf" novalidate class="col"><section class="card"><h2>USDT BEP20 withdrawals</h2><label class="chk"><input type="checkbox" id="autoOn"'+(s.autoOn?' checked':'')+'> Send automatically</label>'+'<p class="note">No limit on the amount. USDT on BEP20 is sent automatically; every other coin waits for you to send it and enter the transaction hash.</p>'+fl('sweepMin','Smallest balance to collect (USDT value)',s.sweepMin)+'</section>'+
  '<section class="card"><h2>SuperNode and referrals</h2>'+fl('nodePrice','Share price (USDT)',s.nodePrice)+'<p class="note">The reward is not fixed: each day\'s pool is shared by the '+ni(NODE.cap)+' shares sold.</p>'+fl('nodeRef','Referral bonus on share purchases (%)',s.nodeRef)+fl('wdLimit','Withdrawals per user per day',s.wdLimit)+'</section>'+
+ '<section class="card"><h2>Thông tin SWC công khai</h2><div class="fld"><label for="swcContract">Địa chỉ hợp đồng SWC · BEP20</label><input class="inp" id="swcContract" value="'+esc(s.swcContract||'')+'" placeholder="Chưa công bố" autocomplete="off"></div><div class="fld"><label for="swcListingDate">Ngày niêm yết dự kiến (00:00 UTC)</label><input class="inp" id="swcListingDate" type="date" min="2027-02-26" value="'+esc(s.swcListingDate||'')+'"></div><p class="note">Để trống nếu chưa công bố. Hiển thị trên trang chủ, sách trắng và Roadmap. Chưa tự kích hoạt phân bổ hay nạp/rút SWC.</p></section>'+
  '<section class="card"><h2>Withdrawal fees</h2>'+nets+'</section><div class="err" id="se"></div><button class="btn pri block lg" type="submit">Save settings</button></form>';
 }
 function mountSettings(){
  var f0=document.getElementById('sf');
  f0.addEventListener('submit',function(e){
-  e.preventDefault();var values={autoOn:f0.querySelector('#autoOn').checked},wd={};
+  e.preventDefault();var values={autoOn:f0.querySelector('#autoOn').checked,swcContract:f0.querySelector('#swcContract').value.trim(),swcListingDate:f0.querySelector('#swcListingDate').value},wd={};
   f0.querySelectorAll('[data-s]').forEach(function(i){values[i.dataset.s]=Number(i.value)});
   f0.querySelectorAll('.anet').forEach(function(d){wd[d.dataset.key]={min:Number(d.querySelector('[data-f=min]').value),fee:Number(d.querySelector('[data-f=fee]').value)}});
   adminDo('settings',{values:values,wd:wd},'Settings saved',function(msg){f0.querySelector('#se').textContent=msg});

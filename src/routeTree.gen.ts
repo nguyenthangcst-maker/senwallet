@@ -10,12 +10,24 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RoadmapRouteImport } from './routes/roadmap'
+import { Route as WhitepaperRouteImport } from './routes/whitepaper'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
 import { Route as ApiPublicTickRouteImport } from './routes/api/public/tick'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RoadmapRoute = RoadmapRouteImport.update({
+  id: '/roadmap',
+  path: '/roadmap',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhitepaperRoute = WhitepaperRouteImport.update({
+  id: '/whitepaper',
+  path: '/whitepaper',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSplatRoute = ApiSplatRouteImport.update({
@@ -31,30 +43,44 @@ const ApiPublicTickRoute = ApiPublicTickRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/roadmap': typeof RoadmapRoute
+  '/whitepaper': typeof WhitepaperRoute
   '/api/$': typeof ApiSplatRoute
   '/api/public/tick': typeof ApiPublicTickRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/roadmap': typeof RoadmapRoute
+  '/whitepaper': typeof WhitepaperRoute
   '/api/$': typeof ApiSplatRoute
   '/api/public/tick': typeof ApiPublicTickRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/roadmap': typeof RoadmapRoute
+  '/whitepaper': typeof WhitepaperRoute
   '/api/$': typeof ApiSplatRoute
   '/api/public/tick': typeof ApiPublicTickRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/$' | '/api/public/tick'
+  fullPaths: '/' | '/roadmap' | '/whitepaper' | '/api/$' | '/api/public/tick'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/$' | '/api/public/tick'
-  id: '__root__' | '/' | '/api/$' | '/api/public/tick'
+  to: '/' | '/roadmap' | '/whitepaper' | '/api/$' | '/api/public/tick'
+  id:
+    | '__root__'
+    | '/'
+    | '/roadmap'
+    | '/whitepaper'
+    | '/api/$'
+    | '/api/public/tick'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RoadmapRoute: typeof RoadmapRoute
+  WhitepaperRoute: typeof WhitepaperRoute
   ApiSplatRoute: typeof ApiSplatRoute
   ApiPublicTickRoute: typeof ApiPublicTickRoute
 }
@@ -66,6 +92,20 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/roadmap': {
+      id: '/roadmap'
+      path: '/roadmap'
+      fullPath: '/roadmap'
+      preLoaderRoute: typeof RoadmapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/whitepaper': {
+      id: '/whitepaper'
+      path: '/whitepaper'
+      fullPath: '/whitepaper'
+      preLoaderRoute: typeof WhitepaperRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/$': {
@@ -87,6 +127,8 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RoadmapRoute: RoadmapRoute,
+  WhitepaperRoute: WhitepaperRoute,
   ApiSplatRoute: ApiSplatRoute,
   ApiPublicTickRoute: ApiPublicTickRoute,
 }

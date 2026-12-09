@@ -1,0 +1,1 @@
+export function renderDocument(kind: 'whitepaper' | 'roadmap', settings: { swcContract: string; swcListingDate: string }): string;

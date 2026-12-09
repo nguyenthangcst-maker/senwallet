@@ -6,6 +6,8 @@
 import crypto from 'node:crypto';
 import * as core from './core.js';
 import { createChain } from './chain.js';
+import { deleteAccount, validateDeletion } from './accounts.js';
+import { validateProjectSettings } from './project.js';
 
 const { need, Fail } = core;
 const SESSION_MS = 7 * 864e5, ADMIN_MS = 2 * 36e5;
@@ -21,6 +23,10 @@ async function load() {
   if (error) throw new Error('Ledger read failed: ' + error.message);
   if (!data) return { db: core.emptyDB(), version: 0 };
   return { db: data.doc, version: Number(data.version) };
+}
+export async function getPublicProjectSettings() {
+  const { db } = await load();
+  return { swcContract: db.settings.swcContract || '', swcListingDate: db.settings.swcListingDate || '' };
 }
 class Clash extends Error {}
 async function store(db, version) {
@@ -166,6 +172,12 @@ function makeHandlers(db, req, out) {
       log(`Adjusted ${u.email} by ${a} ${coin}: ${reason}`);
     },
     lock({ uid, locked }) { const u = db.users[uid]; need(u, 'User not found.'); u.locked = !!locked; log((locked ? 'Locked ' : 'Unlocked ') + u.email); },
+    async deleteUser({ uid, confirmation }) {
+      const u = validateDeletion(db, uid, confirmation);
+      const balances = await Promise.all(chain().symbols.map((sym) => chain().balance(sym, u.wallet.address)));
+      need(balances.every((balance) => balance === 0), 'Ví trên chuỗi còn tài sản. Thu gom hoặc chuyển hết trước khi xóa.');
+      deleteAccount(db, uid, confirmation);
+    },
     saveTask({ id, task }) {
       const o = { type: String(task.type), name: String(task.name || '').trim(), usdt: Number(task.usdt), xp: Number(task.xp), cool: Number(task.cool), url: String(task.url || ''), code: String(task.code || '').toUpperCase() };
       need(core.TYPES[o.type] && o.name.length >= 3 && o.usdt > 0 && o.xp >= 0 && o.cool >= 0, 'Check the task values.');
@@ -178,12 +190,14 @@ function makeHandlers(db, req, out) {
     toggleTask({ id }) { const x = db.settings.tasks.find((k) => k.id === id); need(x, 'Task not found.'); x.off = !x.off; log((x.off ? 'Disabled' : 'Enabled') + ' task: ' + x.name); },
     settings({ values, wd }) {
       const s = db.settings, v = {};
+      let project;
+      try { project = validateProjectSettings({ ...s, ...values }); } catch (error) { throw new Fail(error.message); }
       for (const k of ['nodePrice', 'nodeRef', 'wdLimit', 'sweepMin']) {
         v[k] = Number(values[k]); need(Number.isFinite(v[k]) && v[k] >= 0, 'Check the value of ' + k + '.');
       }
       need(v.nodePrice > 0 && v.nodeRef <= 100 && v.sweepMin >= 1, 'Check share price, referral % and minimum to collect (1 or more).');
       for (const r of Object.values(wd || {})) need(r.min >= 0 && r.fee >= 0, 'Check minimums and fees.');
-      Object.assign(s, v, { wdLimit: Math.floor(v.wdLimit), autoOn: !!values.autoOn, wd: wd || {} });
+      Object.assign(s, v, project, { wdLimit: Math.floor(v.wdLimit), autoOn: !!values.autoOn, wd: wd || {} });
       log('Updated settings');
     },
     sweep() {
@@ -272,7 +286,7 @@ async function api(req, url, body, ip) {
       }
       const name = url.slice('/api/admin/do/'.length);
       need(url.startsWith('/api/admin/do/') && Object.hasOwn(h.adminOps, name), 'Not found.');
-      h.adminOps[name](body); // every check runs before the first change
+      await h.adminOps[name](body); // every check runs before the first change
       save();
       return h.adminState();
     })();
