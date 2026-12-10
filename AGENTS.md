@@ -54,3 +54,6 @@ Common findings:
 - A withdrawal's signed transaction is saved to the ledger before it is broadcast. Why: a retry must never pay twice.
 - The app keeps its own email/password accounts and cookie sessions instead of Cloud auth. Why: migrated users keep their existing passwords.
 - Ledger setting changes must preserve the versioned save contract, and referral tests exercise `actions.buyShares` against the core ledger. Why: UI copy alone must not diverge from actual credits.
+- Account deletion is validated in `accounts.js` and authenticated in the admin API; require empty ledger/on-chain balances, resolved pending work and no unpaid fixed SWC rights. Why: deleting a custodial account must not lose funds or break transfers.
+- SWC listing-date snapshots and daily vesting live in `vesting.js` inside the versioned ledger, run before API mutations and in the reward tick; use integer-unit cumulative entitlements over 12 calendar months. Why: post-listing purchases cannot change rights, and retries cannot double-pay.
+- Fixed public whitepaper/roadmap pages use `documents.server.js` and expose only whitelisted project settings. Why: public project information must never include the private ledger.

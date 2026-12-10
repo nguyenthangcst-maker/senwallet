@@ -8,6 +8,7 @@ import * as core from './core.js';
 import { createChain } from './chain.js';
 import { deleteAccount, validateDeletion } from './accounts.js';
 import { validateProjectSettings } from './project.js';
+import { distributeSWC, vestingInfo } from './vesting.js';
 
 const { need, Fail } = core;
 const SESSION_MS = 7 * 864e5, ADMIN_MS = 2 * 36e5;
@@ -96,7 +97,7 @@ const sid = (t) => crypto.createHash('sha256').update(t).digest('hex');
 const cookiesOf = (req) => Object.fromEntries((req.headers.get('cookie') || '').split(';').map((x) => x.trim().split('=')).filter((x) => x[1]));
 const secure = () => envOf()['SECURE_COOKIE'] !== '0';
 
-const view = (u) => { const { passHash, wallet, started, ...rest } = u; return { ...rest, address: wallet.address }; };
+const view = (u, db) => { const { passHash, wallet, started, ...rest } = u; return { ...rest, address: wallet.address, swcAllocation: vestingInfo(db, u.id) }; };
 
 function makeHandlers(db, req, out) {
   const cookies = cookiesOf(req);
@@ -127,10 +128,10 @@ function makeHandlers(db, req, out) {
     const base = { settings: publicSettings(), totalShares: core.totalShares(db), hasAdmin: !!db.admin, node: nodeInfo(u) };
     if (!u) return { ...base, me: null };
     const friends = core.users(db).filter((x) => x.refBy === u.ref).map((x) => ({ id: x.id, name: x.name, at: x.at, refBy: x.refBy }));
-    return { ...base, me: view(u), friends };
+    return { ...base, me: view(u, db), friends };
   }
   const adminState = () => ({
-    users: core.users(db).map(view), settings: db.settings, log: db.log.slice(0, 50), totalShares: core.totalShares(db), node: nodeInfo(null, true),
+    users: core.users(db).map((u) => view(u, db)), settings: db.settings, log: db.log.slice(0, 50), totalShares: core.totalShares(db), node: nodeInfo(null, true),
     wallet: { address: db.admin.address, ...db.hot }, sweep: db.sweepState,
   });
   const find = (uid, ref) => {
@@ -174,8 +175,8 @@ function makeHandlers(db, req, out) {
     lock({ uid, locked }) { const u = db.users[uid]; need(u, 'User not found.'); u.locked = !!locked; log((locked ? 'Locked ' : 'Unlocked ') + u.email); },
     async deleteUser({ uid, confirmation }) {
       const u = validateDeletion(db, uid, confirmation);
-      const balances = await Promise.all(chain().symbols.map((sym) => chain().balance(sym, u.wallet.address)));
-      need(balances.every((balance) => balance === 0), 'Ví trên chuỗi còn tài sản. Thu gom hoặc chuyển hết trước khi xóa.');
+      const C = chain();
+      for (const sym of C.symbols) need(await C.balance(sym, u.wallet.address) === 0, 'Ví trên chuỗi còn tài sản. Thu gom hoặc chuyển hết trước khi xóa.');
       deleteAccount(db, uid, confirmation);
     },
     saveTask({ id, task }) {
@@ -192,6 +193,8 @@ function makeHandlers(db, req, out) {
       const s = db.settings, v = {};
       let project;
       try { project = validateProjectSettings({ ...s, ...values }); } catch (error) { throw new Fail(error.message); }
+      need(!db.swcVesting || project.swcListingDate === db.swcVesting.date, 'Không thể đổi ngày niêm yết sau khi đã chốt quyền nhận SWC.');
+      need(project.swcListingDate === (s.swcListingDate || '') || !project.swcListingDate || project.swcListingDate > new Date().toISOString().slice(0, 10), 'Chọn ngày niêm yết trong tương lai để chốt shares chính xác.');
       for (const k of ['nodePrice', 'nodeRef', 'wdLimit', 'sweepMin']) {
         v[k] = Number(values[k]); need(Number.isFinite(v[k]) && v[k] >= 0, 'Check the value of ' + k + '.');
       }
@@ -215,6 +218,7 @@ async function api(req, url, body, ip) {
   const env = envOf();
   await refreshPrices();
   return mutate(async (db, ctx) => {
+    if (distributeSWC(db)) ctx.save();
     const out = { cookies: [] };
     const h = makeHandlers(db, req, out);
     const save = () => ctx.save();
@@ -252,7 +256,7 @@ async function api(req, url, body, ip) {
         save();
         return { ...h.userState(u), result: result || {} };
       }
-      if (url === '/api/admin/status') return { setup: !!db.admin, ok: !!h.session('senadm') };
+      if (url === '/api/admin/status') return { setup: !!db.admin, ok: h.session('senadm')?.admin === true };
       if (url === '/api/admin/setup') {
         limit('setup:' + ip, 5, 6e5);
         need(!db.admin, 'Setup was already completed.');
@@ -274,7 +278,7 @@ async function api(req, url, body, ip) {
         return { setup: true, ok: true };
       }
       need(url.startsWith('/api/admin/'), 'Not found.');
-      need(h.session('senadm'), 'Admin login required.');
+      need(h.session('senadm')?.admin === true, 'Admin login required.');
       if (url === '/api/admin/state') return h.adminState();
       if (url === '/api/admin/logout') { h.logout('senadm'); save(); return { setup: true, ok: false }; }
       if (url === '/api/admin/phrase') {
@@ -398,7 +402,8 @@ async function refreshHot() {
 async function accrueAll() {
   await mutate((db, ctx) => {
     const total = core.totalShares(db);
-    let changed = core.rollPool(db); // 00:00 UTC: yesterday's pool is shared out
+    let changed = distributeSWC(db);
+    changed = core.rollPool(db) || changed; // 00:00 UTC: yesterday's pool is shared out
     for (const u of core.users(db)) changed = core.accrue(db, u, total) || changed;
     for (const [k, s] of Object.entries(db.sessions)) if (s.exp < Date.now()) { delete db.sessions[k]; changed = true; }
     if (changed) ctx.save();

@@ -1,7 +1,8 @@
 # Current tasks
 
-- [ ] Add secure admin account deletion and return held shares to available inventory.
-- [ ] Publish whitepaper and roadmap with the supplied SWC allocation and sale dates.
-- [ ] Let admin save the public SWC contract address and listing date.
-- [ ] Confirm share-ratio timing before implementing daily SWC allocation.
-- [ ] Test account deletion, settings validation and public pages; run lint and app checks.
+- [x] Add secure admin account deletion and return held shares to available inventory.
+- [x] Publish whitepaper and roadmap with the supplied SWC allocation and sale dates.
+- [x] Let admin save the public SWC contract address and listing date.
+- [x] Implement fixed listing-date share entitlements and daily SWC allocation over 12 calendar months.
+- [x] Test account deletion, settings validation and public pages; run lint and app checks.
+- [ ] Owner to supply the actual contract address and future listing date in admin settings; until then no SWC distribution starts.
