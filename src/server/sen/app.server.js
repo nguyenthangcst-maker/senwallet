@@ -76,8 +76,8 @@ const limit = (who, max, ms) => {
   l.push(now); hits.set(who, l);
 };
 
-let chainCache = null;
-function chain() { if (!chainCache) chainCache = createChain(envOf()); return chainCache; }
+let chainCache = null, chainContract = '';
+function chain(settings = {}) { const contract = settings.swcContract || ''; if (!chainCache || chainContract !== contract) { chainCache = createChain(envOf(), settings); chainContract = contract; } return chainCache; }
 
 /* live prices for swaps and SWC fees; older than 60 s means "no price" */
 const px = {};
@@ -142,7 +142,7 @@ function makeHandlers(db, req, out) {
   const adminOps = {
     approveWd({ uid, ref, hash }) {
       const { u, x } = find(uid, ref);
-      if (x.coin === 'USDT' && x.net === 'bep' && !x.stuck) {
+      if (core.transferEnabled(db, x.coin, x.net) && !x.stuck) {
         need(!x.auto, 'This withdrawal is already queued.');
         x.auto = true; x.meta.Processing = 'Approved, sending automatically';
       } else {
@@ -161,8 +161,8 @@ function makeHandlers(db, req, out) {
     task({ uid, id, approve, reason }) {
       const u = db.users[uid], s = u?.tasks[id];
       need(s && s.st === 'pending', 'This task was already handled.');
-      if (approve) core.credit(db, u, { id, ...s });
-      else { delete u.tasks[id]; core.addTx(u, { type: 'task', title: s.name, st: 'no', meta: { 'Reject reason': String(reason || '') } }); }
+      if (approve) { core.credit(db, u, { id, ...s }); if (s.claimKey) db.appClaims[s.claimKey].status = 'approved'; }
+      else { if (s.claimKey) delete db.appClaims[s.claimKey]; delete u.tasks[id]; core.addTx(u, { type: 'task', title: s.name, st: 'no', meta: { 'Reject reason': String(reason || '') } }); }
       log(`${approve ? 'Approved' : 'Rejected'} task ${id} of ${u.email}`);
     },
     adjust({ uid, coin, amount, reason }) {
@@ -175,31 +175,38 @@ function makeHandlers(db, req, out) {
     lock({ uid, locked }) { const u = db.users[uid]; need(u, 'User not found.'); u.locked = !!locked; log((locked ? 'Locked ' : 'Unlocked ') + u.email); },
     async deleteUser({ uid, confirmation }) {
       const u = validateDeletion(db, uid, confirmation);
-      const C = chain();
-      for (const sym of C.symbols) need(await C.balance(sym, u.wallet.address) === 0, 'Ví trên chuỗi còn tài sản. Thu gom hoặc chuyển hết trước khi xóa.');
+      const C = chain(db.settings);
+      for (const sym of C.symbols) need(await C.balance(sym, u.wallet.address) === 0, 'The on-chain wallet still contains assets. Sweep or transfer them before deletion.');
       deleteAccount(db, uid, confirmation);
     },
     saveTask({ id, task }) {
-      const o = { type: String(task.type), name: String(task.name || '').trim(), usdt: Number(task.usdt), xp: Number(task.xp), cool: Number(task.cool), url: String(task.url || ''), code: String(task.code || '').toUpperCase() };
+      const o = { type: String(task.type), name: String(task.name || '').trim(), usdt: Number(task.usdt), xp: Number(task.xp), cool: Number(task.cool), url: String(task.url || ''), instructions: String(task.instructions || '').trim(), field: String(task.field || 'username') };
       need(core.TYPES[o.type] && o.name.length >= 3 && o.usdt > 0 && o.xp >= 0 && o.cool >= 0, 'Check the task values.');
       need(!o.url || /^https:\/\//i.test(o.url), 'The link must start with https://');
-      need(o.type !== 'shortlink' || o.code, 'A shortlink needs a verification code.');
+      need(o.type !== 'app' || (['username', 'email', 'phone'].includes(o.field) && o.instructions.length >= 3), 'App tasks need instructions and a verification field.');
+      if (o.type === 'app') o.cool = 0;
       const old = db.settings.tasks.find((x) => x.id === id);
       if (old) Object.assign(old, o); else db.settings.tasks.push({ id: 't' + crypto.randomBytes(4).toString('hex'), ...o });
+      const saved = old || db.settings.tasks.at(-1);
+      if (saved.type === 'shortlink') saved.rewardToken ||= crypto.randomBytes(24).toString('hex');
       log('Saved task: ' + o.name);
     },
     toggleTask({ id }) { const x = db.settings.tasks.find((k) => k.id === id); need(x, 'Task not found.'); x.off = !x.off; log((x.off ? 'Disabled' : 'Enabled') + ' task: ' + x.name); },
-    settings({ values, wd }) {
+    async settings({ values, wd }) {
       const s = db.settings, v = {};
       let project;
       try { project = validateProjectSettings({ ...s, ...values }); } catch (error) { throw new Fail(error.message); }
-      need(!db.swcVesting || project.swcListingDate === db.swcVesting.date, 'Không thể đổi ngày niêm yết sau khi đã chốt quyền nhận SWC.');
-      need(project.swcListingDate === (s.swcListingDate || '') || !project.swcListingDate || project.swcListingDate > new Date().toISOString().slice(0, 10), 'Chọn ngày niêm yết trong tương lai để chốt shares chính xác.');
+      need(!db.swcVesting || project.swcListingDate === db.swcVesting.date, 'The listing date cannot change after SWC entitlements are fixed.');
+      need(project.swcListingDate === (s.swcListingDate || '') || !project.swcListingDate || project.swcListingDate > new Date().toISOString().slice(0, 10), 'Choose a future listing date to snapshot shares accurately.');
       for (const k of ['nodePrice', 'nodeRef', 'wdLimit', 'sweepMin']) {
         v[k] = Number(values[k]); need(Number.isFinite(v[k]) && v[k] >= 0, 'Check the value of ' + k + '.');
       }
       need(v.nodePrice > 0 && v.nodeRef <= 100 && v.sweepMin >= 1, 'Check share price, referral % and minimum to collect (1 or more).');
       for (const r of Object.values(wd || {})) need(r.min >= 0 && r.fee >= 0, 'Check minimums and fees.');
+      if (project.swcContract && project.swcContract !== s.swcContract) {
+        const C = chain();
+        try { project.swcDecimals = await C.tokenDecimals(project.swcContract); project.swcDepositStart = await C.currentBlock(); } catch { throw new Fail('The SWC contract could not be verified on BEP20. Check the address and try again.'); }
+      }
       Object.assign(s, v, project, { wdLimit: Math.floor(v.wdLimit), autoOn: !!values.autoOn, wd: wd || {} });
       log('Updated settings');
     },
@@ -219,11 +226,13 @@ async function api(req, url, body, ip) {
   await refreshPrices();
   return mutate(async (db, ctx) => {
     if (distributeSWC(db)) ctx.save();
+    for (const t of db.settings.tasks) if (t.type === 'shortlink' && !t.rewardToken) { t.rewardToken = crypto.randomBytes(24).toString('hex'); delete t.code; ctx.save(); }
     const out = { cookies: [] };
     const h = makeHandlers(db, req, out);
     const save = () => ctx.save();
     const result = await (async () => {
       if (url === '/api/state') return h.userState(h.userOf());
+      if (url === '/api/shortlink/claim') { const u = h.userOf(); need(u, 'Log in to claim this reward.'); core.claimShortlink(db, u, body.token); save(); return { ok: true }; }
       if (url === '/api/register') {
         limit('reg:' + ip, 10, 36e5);
         need(db.admin, 'Registration is not open yet.');
@@ -300,7 +309,7 @@ async function api(req, url, body, ip) {
 
 /* Entry for every /api/* request from the page. */
 export async function handleApi(request) {
-  const url = new URL(request.url).pathname;
+  const url = new URL(request.url).pathname.replace(/^\/api\/system(?=\/|$)/, '/api/admin');
   const headers = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   try {
     const reading = ['/api/state', '/api/admin/state', '/api/admin/status'].includes(url);
@@ -325,8 +334,8 @@ const setHot = (patch) => mutate((db, ctx) => { db.hot = { ...db.hot, ...patch }
 const findTx = (db, uid, ref) => db.users[uid]?.tx.find((t) => t.ref === ref);
 
 async function stepWithdraw() {
-  const C = chain();
   const { db } = await load();
+  const C = chain(db.settings);
   if (!db.admin) return;
   const cur = inFlight(db);
   if (cur) {
@@ -371,8 +380,8 @@ async function stepWithdraw() {
 }
 
 async function scanDeposits() {
-  const C = chain();
   const { db } = await load();
+  const C = chain(db.settings);
   const addrs = core.users(db).map((u) => u.wallet.address);
   const start = db.cursor;
   const { list, cursor } = await C.deposits(addrs, start);
@@ -381,7 +390,8 @@ async function scanDeposits() {
     const byAddress = new Map(core.users(d).map((u) => [u.wallet.address.toLowerCase(), u]));
     for (const dep of list) {
       const u = byAddress.get(dep.to.toLowerCase()), min = core.DEPOSIT_MIN[dep.coin];
-      if (!u || d.seen[dep.key] || !min || !core.hasBep(dep.coin) || !(dep.amount >= min)) continue;
+      if (!u || d.seen[dep.key] || !core.transferEnabled(d, dep.coin) || !(dep.amount >= (dep.coin === 'SWC' ? 0.01 : min))) continue;
+      if (dep.coin === 'SWC' && !(dep.block > d.settings.swcDepositStart)) continue;
       if (d.admin && dep.from.toLowerCase() === d.admin.address.toLowerCase()) continue; // never credit our own transfers (gas top-ups)
       d.seen[dep.key] = Date.now();
       core.creditDeposit(u, dep);
@@ -391,8 +401,8 @@ async function scanDeposits() {
 }
 
 async function refreshHot() {
-  const C = chain();
   const { db } = await load();
+  const C = chain(db.settings);
   if (!db.admin) return;
   const bal = {};
   await Promise.all(C.symbols.map(async (sym) => { bal[sym] = await C.balance(sym, db.admin.address); }));
@@ -416,8 +426,8 @@ const upd = (fn) => mutate((d, ctx) => { fn(d.sweepState, d); ctx.save(); });
 const logMsg = (d, msg) => d.log.unshift({ at: Date.now(), msg });
 
 async function stepSweep() {
-  const C = chain();
   const { db } = await load();
+  const C = chain(db.settings);
   const S = db.sweepState;
   if (!S || !S.running || !db.admin) return;
   if (!S.queue) {

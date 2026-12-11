@@ -4,19 +4,19 @@ import { distributeSWC } from './vesting.js';
 /* Caller must authenticate the admin and check the on-chain wallet first. */
 export function validateDeletion(db, uid, confirmation) {
   const u = db.users[uid];
-  need(u, 'Không tìm thấy tài khoản.');
-  need(confirmation === u.email, 'Nhập chính xác email để xác nhận xóa.');
-  need(!db.sweepState?.running && !db.tick?.id, 'Đợi lượt xử lý ví hiện tại kết thúc rồi thử lại.');
-  need(!u.tx.some((tx) => tx.st === 'pending' || tx.raw), 'Xử lý tất cả giao dịch đang chờ trước khi xóa.');
-  need(!Object.values(u.tasks).some((task) => task.st === 'pending'), 'Xử lý các nhiệm vụ đang chờ trước khi xóa.');
-  need(u.usdt === 0 && Object.values(u.coins).every((balance) => balance === 0), 'Xử lý hết số dư trước khi xóa tài khoản.');
+  need(u, 'Account not found.');
+  need(confirmation === u.email, 'Enter the exact email to confirm deletion.');
+  need(!db.sweepState?.running && !db.tick?.id, 'Wait for current wallet processing to finish, then try again.');
+  need(!u.tx.some((tx) => tx.st === 'pending' || tx.raw), 'Resolve all pending transactions before deletion.');
+  need(!Object.values(u.tasks).some((task) => task.st === 'pending'), 'Resolve pending tasks before deletion.');
+  need(u.usdt === 0 && Object.values(u.coins).every((balance) => balance === 0), 'Clear all balances before deleting the account.');
   const projected = structuredClone(db);
   distributeSWC(projected);
   const allocation = db.swcVesting?.allocations[uid] || projected.swcVesting?.allocations[uid];
-  need(!allocation || allocation.units === allocation.paidUnits, 'Tài khoản còn quyền nhận SWC đã chốt. Chờ phân bổ hoàn tất trước khi xóa.');
+  need(!allocation || allocation.units === allocation.paidUnits, 'This account has unpaid SWC entitlements. Wait until allocation is complete before deletion.');
   rollPool(projected);
   const p = pool(projected);
-  need(!(u.node.shares * (p.acc - (u.node.debt ?? p.acc)) > 0), 'Thanh toán thưởng SuperNode chưa nhận trước khi xóa.');
+  need(!(u.node.shares * (p.acc - (u.node.debt ?? p.acc)) > 0), 'Claim outstanding SuperNode rewards before deletion.');
   return u;
 }
 export function deleteAccount(db, uid, confirmation) {
@@ -34,7 +34,7 @@ export function deleteAccount(db, uid, confirmation) {
   if (db.swcVesting) delete db.swcVesting.allocations[uid];
   delete db.users[uid];
   // Keep only a non-identifying audit record, not credentials or the recovery phrase.
-  db.log.unshift({ at: Date.now(), msg: `Đã xóa tài khoản; trả lại ${released} shares vào hệ thống.` });
+  db.log.unshift({ at: Date.now(), msg: `Account deleted; returned ${released} shares to the system.` });
   db.log.length = Math.min(db.log.length, 500);
   return { released };
 }

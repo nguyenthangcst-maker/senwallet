@@ -15,7 +15,7 @@ const COINS = [c('USDT', 4, [n('bep', 0, 0.01)]), c('TRX', 2, [n('bep', 10, 1)])
 // smallest deposit that is credited (anything below is treated as dust and ignored)
 const DEPOSIT_MIN = { USDT: 0.01, TRX: 1, BNB: 0.0001, DOGE: 1, ETH: 0.0001, BTC: 0.00001, SOL: 0.001, LTC: 0.001 };
 const hasBep = (sym) => !!coinOf(sym)?.nets.some((x) => x.n === 'bep');
-const TYPES = { shortlink: 'Shortlink', youtube: 'YouTube', facebook: 'Facebook', telegram: 'Telegram', x: 'X' };
+const TYPES = { shortlink: 'Shortlink', youtube: 'YouTube', facebook: 'Facebook', telegram: 'Telegram', x: 'X', app: 'App' };
 const t = (id, type, name, usdt, xp, cool, code) => ({ id, type, name, usdt, xp, cool, code: code || '', url: '' });
 const rnd = () => 'SEN-' + crypto.randomBytes(3).toString('hex').toUpperCase();
 function defaultTasks() {
@@ -52,7 +52,7 @@ function addTx(u, o) {
   return tx;
 }
 function netRule(db, sym, net) {
-  const base = coinOf(sym)?.nets.find((x) => x.n === net);
+  const base = sym === 'SWC' && db.settings.swcContract && net === 'bep' ? { n: 'bep', min: 0.01, fee: 0.1 } : coinOf(sym)?.nets.find((x) => x.n === net);
   need(base, 'Unknown network.');
   return db.settings.wd[sym + ':' + net] || base;
 }
@@ -98,7 +98,7 @@ function rollPool(db, now = Date.now()) {
   if (amount > 0 && sold > 0) {
     const ps = amount / sold;
     P.acc += ps; P.hold = 0; P.last = { k: P.day.k, v: amount, ps };
-    P.hist.push(P.last); if (P.hist.length > 90) P.hist.shift();
+    P.hist.push(P.last); if (P.hist.length > 365) P.hist.shift();
   } else P.hold = amount;
   P.day = { k, v: 0 };
   return true;
@@ -115,8 +115,9 @@ function poolStats(db, now = Date.now()) {
   const P = pool(db), sold = totalShares(db), price = db.settings.nodePrice;
   const today = r8((P.day.k === utcDay(now) ? P.day.v : 0) + P.hold), est = sold > 0 ? today / sold : 0;
   const apy = (ps) => (ps * 365 / price) * 100;
-  const days = P.hist.slice(-14).map((h) => ({ ...h, apy: apy(h.ps) }));
-  return { cap: MAX_SHARES, sold, left: MAX_SHARES - sold, total: P.total, today, perShareToday: est, perShareLast: P.last.ps, apy: apy(P.last.ps || est), src: P.src, days, nextPayout: Math.floor(now / DAY + 1) * DAY };
+  const cutoff = utcDay(now - 365 * DAY);
+  const average = P.hist.filter((h) => h.k >= cutoff && h.k < utcDay(now)).reduce((sum, h) => sum + h.ps, 0) / 365;
+  return { cap: MAX_SHARES, sold, left: MAX_SHARES - sold, total: P.total, today, perShareToday: est, perShareLast: P.last.ps, apy: apy(average), src: P.src, nextPayout: Math.floor(now / DAY + 1) * DAY };
 }
 function accrue(db, u, total = totalShares(db), now = Date.now()) {
   const N = u.node, P = pool(db);
@@ -138,6 +139,29 @@ function accrue(db, u, total = totalShares(db), now = Date.now()) {
   return true;
 }
 
+
+export function transferEnabled(db, sym, net = 'bep') {
+  return net === 'bep' && (sym === 'USDT' || (sym === 'SWC' && !!db.settings.swcContract));
+}
+export function normalizeVerification(field, input) {
+  const text = String(input || '').trim();
+  need(['username', 'email', 'phone'].includes(field), 'Unknown verification field.');
+  const value = field === 'phone' ? text.replace(/[\s()+.-]/g, '') : text.toLowerCase();
+  need(value.length >= 3 && value.length <= 100, 'Enter valid verification information.');
+  if (field === 'email') need(/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value), 'Enter a valid email.');
+  if (field === 'phone') need(/^\d{7,15}$/.test(value), 'Enter a valid phone number with country code.');
+  return value;
+}
+export function claimShortlink(db, u, token) {
+  const task = db.settings.tasks.find((t) => t.type === 'shortlink' && !t.off && t.rewardToken === token);
+  need(task, 'Reward link is not available.');
+  const previous = u.tasks[task.id];
+  need(!previous || (previous.st === 'done' && task.cool && Date.now() >= previous.at + task.cool), 'This task has already been claimed or is not open yet.');
+  need(u.started?.id === task.id && Date.now() - u.started.at >= 8000, 'Start the shortlink task first and complete its steps.');
+  u.started = null;
+  credit(db, u, task);
+}
+
 /* ----- things a user can ask for ----- */
 const actions = {
   checkin(db, u) {
@@ -156,15 +180,20 @@ const actions = {
     need(db.settings.tasks.some((x) => x.id === id && !x.off && x.type === 'shortlink'), 'Task not available.');
     u.started = { id, at: Date.now() };
   },
-  task(db, u, { id, code }) {
+  task(db, u, { id, verification }) {
     const task = db.settings.tasks.find((x) => x.id === id && !x.off);
     need(task, 'Task not available.');
     const s = u.tasks[id];
     need(!s || (s.st === 'done' && task.cool && Date.now() >= s.at + task.cool), 'This task is not open yet.');
     if (task.type === 'shortlink') {
-      need(u.started?.id === id && Date.now() - u.started.at >= 8000, 'Open the shortlink first.');
-      need(String(code || '').trim().toUpperCase() === task.code, 'Incorrect code. Please check and try again.');
-      u.started = null; credit(db, u, task);
+      throw new Fail('Complete this task through its reward link.');
+    } else if (task.type === 'app') {
+      const value = normalizeVerification(task.field, verification);
+      db.appClaims ||= {};
+      const key = crypto.createHash('sha256').update(task.id + ':' + task.field + ':' + value).digest('hex');
+      need(!db.appClaims[key], 'This information has already been submitted for this task.');
+      db.appClaims[key] = { uid: u.id, taskId: id, status: 'pending' };
+      u.tasks[id] = { st: 'pending', at: Date.now(), name: task.name, type: task.type, usdt: task.usdt, xp: task.xp, field: task.field, verification: value, claimKey: key };
     } else {
       need(u.linked[task.type], 'Link your account first.');
       u.tasks[id] = { st: 'pending', at: Date.now(), name: task.name, type: task.type, usdt: task.usdt, xp: task.xp };
@@ -209,6 +238,7 @@ const actions = {
     return { got, fee };
   },
   withdraw(db, u, { coin, net, address, amount, feeSwc }, { price }) {
+    need(transferEnabled(db, coin, net), 'Deposits and withdrawals are only available for USDT and enabled SWC on BEP20.');
     const rule = netRule(db, coin, net), N = NETS[net], a = r8(Number(amount)), to = String(address || '').trim(), s = db.settings;
     need(N.re.test(to), 'Invalid address for ' + N.label + '.');
     need(a > 0 && a >= rule.min, 'Minimum withdrawal is ' + rule.min + ' ' + coin + '.');
@@ -228,7 +258,7 @@ const actions = {
     // the fee (in USDT value) goes to the pool once the transfer is done. No limit on the amount.
     const feeVal = r8(swFee ? swFee * SWC_PRICE : rule.fee * p);
     // only USDT on BEP20 is sent by the system; every other coin is sent by the admin by hand
-    const auto = coin === 'USDT' && net === 'bep' && !!s.autoOn;
+    const auto = net === 'bep' && !!s.autoOn;
     move(u, coin, -a);
     if (swFee) move(u, 'SWC', -swFee);
     u.wd = { d: dayKey(), n: used + 1 };

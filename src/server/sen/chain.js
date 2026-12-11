@@ -25,12 +25,7 @@ const MAINNET_TOKENS = {
   SOL: { address: '0x570A5D26f7765Ecb712C0924E4De545B89fD43dF', decimals: 18 }, // Binance-Peg SOL
 };
 
-const hex = (n) => '0x' + n.toString(16);
-async function inChunks(items, size, fn) {
-  for (let i = 0; i < items.length; i += size) await Promise.all(items.slice(i, i + size).map(fn));
-}
-
-function createChain(env) {
+function createChain(env, settings = {}) {
   const chainId = Number(env.CHAIN_ID || 56);
   const key = String(env.NODEREAL_API_KEY || '').trim();
   const rpc = env.RPC_URL || (key && `https://bsc-${chainId === 97 ? 'testnet' : 'mainnet'}.nodereal.io/v1/${key}`);
@@ -46,6 +41,7 @@ function createChain(env) {
     if (!env.USDT_ADDRESS) throw new Error('Set USDT_ADDRESS to a test token for CHAIN_ID ' + chainId);
     tokens = { USDT: { address: ethers.getAddress(env.USDT_ADDRESS), decimals: Number(env.USDT_DECIMALS || 18) } };
   }
+  if (settings.swcContract) tokens.SWC = { address: ethers.getAddress(settings.swcContract), decimals: settings.swcDecimals ?? 18 };
   const provider = new ethers.JsonRpcProvider(rpc, chainId, { staticNetwork: true, batchMaxCount: 1 });
   for (const t of Object.values(tokens)) t.contract = new ethers.Contract(t.address, ABI, provider);
   const bySym = (sym) => { const t = tokens[sym]; if (!t) throw new Error('Unsupported coin ' + sym); return t; };
@@ -72,37 +68,16 @@ function createChain(env) {
 
   // BEP20 tokens: one eth_getLogs call covers every coin and up to 100 wallets
   async function tokenDeposits(addresses, from, to, list) {
-    const contracts = Object.values(tokens).map((t) => t.address);
+    const contracts = Object.entries(tokens).filter(([sym]) => sym === 'USDT' || sym === 'SWC').map(([, t]) => t.address);
     for (let i = 0; i < addresses.length; i += 100) {
       const topics = addresses.slice(i, i + 100).map((a) => ethers.zeroPadValue(a, 32));
       const logs = await provider.getLogs({ address: contracts, fromBlock: from, toBlock: to, topics: [TOPIC, null, topics] });
       for (const l of logs) {
         const sym = byAddress.get(l.address.toLowerCase());
         if (!sym || l.topics.length !== 3) continue; // not one of our coins, or an NFT transfer
-        list.push({ sym, hash: l.transactionHash, from: ethers.getAddress(ethers.dataSlice(l.topics[1], 12)), to: ethers.getAddress(ethers.dataSlice(l.topics[2], 12)), value: BigInt(l.data) });
+        list.push({ sym, block: l.blockNumber, hash: l.transactionHash, from: ethers.getAddress(ethers.dataSlice(l.topics[1], 12)), to: ethers.getAddress(ethers.dataSlice(l.topics[2], 12)), value: BigInt(l.data) });
       }
     }
-  }
-
-  // native BNB: NodeReal Enhanced API nr_getAssetTransfers (plain and contract-sent BNB). Mainnet only.
-  async function bnbDeposits(addresses, from, to, list) {
-    await inChunks(addresses, 5, async (address) => {
-      let pageKey;
-      for (let page = 0; page < 20; page++) {
-        const res = await provider.send('nr_getAssetTransfers', [{
-          category: ['external', 'internal'], fromBlock: hex(from), toBlock: hex(to), toAddress: address,
-          order: 'asc', maxCount: '0x3e8', ...(pageKey ? { pageKey } : {}),
-        }]);
-        for (const t of res.transfers || []) {
-          const value = BigInt(t.value || 0);
-          if (!(value > 0n) || !t.to || t.to.toLowerCase() !== address.toLowerCase()) continue;
-          if (t.receiptsStatus !== undefined && t.receiptsStatus !== null && Number(t.receiptsStatus) === 0) continue; // failed transaction
-          list.push({ sym: 'BNB', hash: t.hash, from: ethers.getAddress(t.from), to: ethers.getAddress(t.to), value });
-        }
-        pageKey = res.pageKey;
-        if (!pageKey || !(res.transfers || []).length) break;
-      }
-    });
   }
 
   // one credit per (transaction, receiver, coin). USDT keeps the older "hash:receiver" key so nothing is credited twice after an upgrade.
@@ -112,7 +87,7 @@ function createChain(env) {
       const k = t.hash.toLowerCase() + ':' + t.to.toLowerCase() + (t.sym === 'USDT' ? '' : ':' + t.sym);
       if (m.has(k)) m.get(k).value += t.value; else m.set(k, { ...t, key: k });
     }
-    return [...m.values()].map((t) => ({ key: t.key, coin: t.sym, hash: t.hash, from: t.from, to: t.to, amount: toNumber(t.sym, t.value) }));
+    return [...m.values()].map((t) => ({ key: t.key, coin: t.sym, hash: t.hash, from: t.from, to: t.to, amount: toNumber(t.sym, t.value), block: t.block }));
   }
 
   async function deposits(addresses, cursor) {
@@ -122,12 +97,18 @@ function createChain(env) {
     if (to <= cursor || !addresses.length) return { list: [], cursor: Math.max(cursor, to) };
     const list = [];
     await tokenDeposits(addresses, cursor + 1, to, list);
-    if (chainId === 56) await bnbDeposits(addresses, cursor + 1, to, list);
+
     return { list: group(list), cursor: to };
   }
 
   return {
     symbols, confirmations,
+    currentBlock: () => provider.getBlockNumber(),
+    async tokenDecimals(address) {
+      const decimals = Number(await new ethers.Contract(address, ABI, provider).decimals());
+      if (!Number.isInteger(decimals) || decimals < 0 || decimals > 18) throw new Error('SWC token decimals must be between 0 and 18.');
+      return decimals;
+    },
     async check() {
       const actual = Number(BigInt(await provider.send('eth_chainId', [])));
       if (actual !== chainId) throw new Error(`RPC is chain ${actual}, CHAIN_ID is ${chainId}`);

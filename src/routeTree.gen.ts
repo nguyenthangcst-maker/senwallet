@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as RewardRouteImport } from './routes/reward'
 import { Route as RoadmapRouteImport } from './routes/roadmap'
 import { Route as WhitepaperRouteImport } from './routes/whitepaper'
 import { Route as ApiSplatRouteImport } from './routes/api/$'
@@ -18,6 +19,11 @@ import { Route as ApiPublicTickRouteImport } from './routes/api/public/tick'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RewardRoute = RewardRouteImport.update({
+  id: '/reward',
+  path: '/reward',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RoadmapRoute = RoadmapRouteImport.update({
@@ -43,6 +49,7 @@ const ApiPublicTickRoute = ApiPublicTickRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/reward': typeof RewardRoute
   '/roadmap': typeof RoadmapRoute
   '/whitepaper': typeof WhitepaperRoute
   '/api/$': typeof ApiSplatRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/reward': typeof RewardRoute
   '/roadmap': typeof RoadmapRoute
   '/whitepaper': typeof WhitepaperRoute
   '/api/$': typeof ApiSplatRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/reward': typeof RewardRoute
   '/roadmap': typeof RoadmapRoute
   '/whitepaper': typeof WhitepaperRoute
   '/api/$': typeof ApiSplatRoute
@@ -65,12 +74,15 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/roadmap' | '/whitepaper' | '/api/$' | '/api/public/tick'
+  fullPaths:
+    '/' | '/reward' | '/roadmap' | '/whitepaper' | '/api/$' | '/api/public/tick'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/roadmap' | '/whitepaper' | '/api/$' | '/api/public/tick'
+  to:
+    '/' | '/reward' | '/roadmap' | '/whitepaper' | '/api/$' | '/api/public/tick'
   id:
     | '__root__'
     | '/'
+    | '/reward'
     | '/roadmap'
     | '/whitepaper'
     | '/api/$'
@@ -79,6 +91,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  RewardRoute: typeof RewardRoute
   RoadmapRoute: typeof RoadmapRoute
   WhitepaperRoute: typeof WhitepaperRoute
   ApiSplatRoute: typeof ApiSplatRoute
@@ -92,6 +105,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/reward': {
+      id: '/reward'
+      path: '/reward'
+      fullPath: '/reward'
+      preLoaderRoute: typeof RewardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/roadmap': {
@@ -127,6 +147,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  RewardRoute: RewardRoute,
   RoadmapRoute: RoadmapRoute,
   WhitepaperRoute: WhitepaperRoute,
   ApiSplatRoute: ApiSplatRoute,

@@ -1,5 +1,5 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
-<title>SEN Wallet</title>
+<!doctype html><html lang="en"><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>SEN Wallet</title><link rel="icon" href="/favicon.png" type="image/png"><meta name="description" content="Global custodial wallet with USDT BEP20 transfers, tasks and SuperNode rewards.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
@@ -444,7 +444,7 @@ html{scroll-behavior:smooth}
 .presets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}.presets button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 0;font-weight:600;font-size:13px}.presets button:hover{border-color:var(--gold);color:var(--gold)}
 @media(max-width:959px){.sheet.full{max-width:none;height:100dvh;max-height:100dvh;border:0;border-radius:0;padding-top:calc(16px + env(safe-area-inset-top,0px))}.sheet.full .cols{max-width:520px;margin-inline:auto}}
 @media(min-width:960px){.sheet.full{max-width:820px;padding:24px 28px}.sheet.full .cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}}
-/* ===== admin: phone first, side menu on wide screens ===== */
+/* ===== system: phone first, side menu on wide screens ===== */
 select.inp{color:var(--fg);font:inherit}
 .panel .inp{background:var(--card)}
 .badge{display:inline-block;min-width:18px;padding:0 5px;border-radius:99px;background:var(--down);color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:18px;text-align:center}
@@ -506,7 +506,7 @@ var LEVELS=[
  {n:'Platinum',xp:4000,b:15,ref:5},
  {n:'Diamond',xp:10000,b:25,ref:5}
 ];
-var TYPES={shortlink:'Shortlink',youtube:'YouTube',facebook:'Facebook',telegram:'Telegram',x:'X'};
+var TYPES={shortlink:'Shortlink',youtube:'YouTube',facebook:'Facebook',telegram:'Telegram',x:'X',app:'App'};
 var LINKS={youtube:'https://www.youtube.com',facebook:'https://www.facebook.com',telegram:'https://t.me',x:'https://x.com'};
 var H=864e5;
 var TASKS=[
@@ -537,7 +537,7 @@ var ICO={
 };
 var NAV=[['home','Overview'],['wallet','Wallet'],['tasks','Tasks'],['refer','Referrals']];
 /* platform marks for tasks */
-var PI={
+var PI={app:'<svg viewBox="0 0 40 40"><rect x="8" y="3" width="24" height="34" rx="6" fill="#f5b800"/><path d="M15 13h10M15 20h10M18 30h4" stroke="#161b22" stroke-width="3"/></svg>',
  shortlink:'<svg viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="slg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8b6cff"/><stop offset="1" stop-color="#5b3fe0"/></linearGradient></defs><rect width="40" height="40" rx="10" fill="url(#slg)"/><g fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17.2 22.8a5.2 5.2 0 0 0 7.4 0l4.2-4.2a5.2 5.2 0 0 0-7.4-7.4l-1.2 1.2"/><path d="M22.8 17.2a5.2 5.2 0 0 0-7.4 0l-4.2 4.2a5.2 5.2 0 0 0 7.4 7.4l1.2-1.2"/></g></svg>',
  youtube:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#fff"/><rect x="6" y="10.5" width="28" height="19" rx="6" fill="#FF0000"/><path d="M17 15.5v9l8-4.5z" fill="#fff"/></svg>',
  facebook:'<svg viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#1877F2"/><path fill="#fff" d="M22.2 33V21.6h3.6l.6-4.4h-4.2v-2.8c0-1.3.4-2.1 2.2-2.1h2.3V8.4c-.4-.1-1.8-.2-3.3-.2-3.3 0-5.5 2-5.5 5.7v3.3H14v4.4h3.9V33z"/></svg>',
@@ -658,16 +658,16 @@ function lvIcon(i,px){
 /* ---------- SWC pricing and listing countdown ---------- */
 var SWC_PRICE=0.1;
 var LISTING=0;
-var LISTING_TXT='Chưa công bố';
-function cdShort(){if(!LISTING)return 'Chưa công bố';var d=LISTING-Date.now();if(d<=0)return 'Đã đến ngày dự kiến';var s=Math.floor(d/1000),z=function(n){return n<10?'0'+n:''+n};return Math.floor(s/86400)+'d '+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60)}
+var LISTING_TXT='Not yet announced';
+function cdShort(){if(!LISTING)return 'Not yet announced';var d=LISTING-Date.now();if(d<=0)return 'Planned date reached';var s=Math.floor(d/1000),z=function(n){return n<10?'0'+n:''+n};return Math.floor(s/86400)+'d '+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60)}
 function cdTag(){return '<span class="cdt" title="Time until listing">'+svgi(ICO.history)+'<span data-cds>'+cdShort()+'</span></span>'}
 function tickCd(){
  var t=cdShort();document.querySelectorAll('[data-cds]').forEach(function(el){el.textContent=t});
  var els=document.querySelectorAll('[data-cd]');if(!els.length)return;
  var d=LISTING-Date.now();
  var h;
- if(!LISTING)h='<div class="cb"><b>Chưa công bố</b><span>Ngày niêm yết</span></div>';
- else if(d<=0)h='<div class="cb"><b>Đã đến ngày dự kiến</b><span>Không xác nhận đã niêm yết</span></div>';
+ if(!LISTING)h='<div class="cb"><b>Not yet announced</b><span>Listing date</span></div>';
+ else if(d<=0)h='<div class="cb"><b>Planned date reached</b><span>Listing is not confirmed</span></div>';
  else{
   var s=Math.floor(d/1000),dd=Math.floor(s/86400),hh=Math.floor(s%86400/3600),mm=Math.floor(s%3600/60),ss=s%60,z=function(n){return n<10?'0'+n:''+n};
   h='<div class="cb"><b>'+dd+'</b><span>Days</span></div><div class="cb"><b>'+z(hh)+'</b><span>Hours</span></div><div class="cb"><b>'+z(mm)+'</b><span>Min</span></div><div class="cb"><b>'+z(ss)+'</b><span>Sec</span></div>';
@@ -689,7 +689,7 @@ function nodeLive(){
  var nn=document.getElementById('nn');if(nn){var ms=Math.max(0,(nodeInfo().nextPayout||0)-Date.now()),z=function(v){return (v<10?'0':'')+v};nn.textContent=nodeInfo().nextPayout?z(Math.floor(ms/36e5))+':'+z(Math.floor(ms%36e5/6e4))+':'+z(Math.floor(ms%6e4/1e3)):'—'}
  var ne=document.getElementById('ne');if(ne)ne.innerHTML=brand(f(N.eu||0,6)+' USDT'+((N.es||0)>0?' · '+f(N.es,4)+' SWC':''));
 }
-function nodeTick(){if(S&&location.hash!=='#admin')nodeLive()}
+function nodeTick(){if(S&&location.hash!=='#system')nodeLive()}
 function nodeModal(){
  var buy='1';
  openModal('',function(m){
@@ -702,10 +702,10 @@ function nodeModal(){
    m.innerHTML=brand('<button class="x" data-close aria-label="Close">✕</button><div class="nd">'+NODE_ICON+'<div><h3 style="margin:0">SuperNode</h3><span class="chip '+(N.shares?'ok':'no')+'">'+(N.shares?'Earning now':'No shares yet')+'</span></div></div>'+
    '<div class="cols"><div class="col">'+
    '<div class="nhero"><span class="lbl">Total earned</span><b class="num" id="ne"></b><div class="lbl">'+(N.shares?'Next payout (00:00 UTC) in <b id="nn">—</b>':'Buy a share to start earning')+'</div></div>'+
-   '<div class="tiles num"><div><span class="lbl">Your shares</span><b>'+ni(N.shares)+'</b></div><div><span class="lbl">APY</span><b class="up">'+f(nodeApy(),2)+'%</b></div><div><span class="lbl">Last payout / share</span><b>'+f(I.perShareLast,4)+'</b></div></div>'+
+   '<div class="tiles num"><div><span class="lbl">Your shares</span><b>'+ni(N.shares)+'</b></div><div><span class="lbl">365-day avg. APY</span><b class="up">'+f(nodeApy(),2)+'%</b></div><div><span class="lbl">Last payout / share</span><b>'+f(I.perShareLast,4)+'</b></div></div>'+
    '<div class="panel"><div class="sw-h"><span class="lbl">Shares sold</span><span class="lbl num">'+ni(tot)+' / '+ni(I.cap)+'</span></div><div class="bar"><i style="width:'+used+'%"></i></div>'+
    '<div class="tiles num flat" style="margin-top:10px"><div><span class="lbl">Pool today (USDT)</span><b class="gold">'+f(I.today,4)+'</b></div><div><span class="lbl">Pool total (USDT)</span><b>'+f(I.total,2)+'</b></div></div>'+
-   '<div class="note">Today\'s pool is shared equally by the shares sold and paid at 00:00 UTC the next day. APY changes every day and is not guaranteed.</div>'+(I.days&&I.days.length?'<div class="note num" style="margin-top:6px">'+I.days.slice(-5).reverse().map(function(d){return d.k+': '+f(d.apy,1)+'% APY'}).join(' · ')+'</div>':'')+'</div>'+
+   '<div class="note">Today\'s pool is shared equally by the shares sold and paid at 00:00 UTC the next day. APY is the trailing 365-day average and is not guaranteed.</div>'+'</div>'+
    '</div><div class="col">'+
    '<div class="panel"><b>Pay me in</b><div class="seg" id="pp"><button data-p="usdt" class="'+(!sw?'on':'')+'" type="button">USDT</button><button data-p="swc" class="'+(sw?'on':'')+'" type="button">SWC <span class="chip ok">+20%</span></button></div>'+
    '<div class="tiles num flat"><div><span class="lbl">Per day</span><b class="gold">'+amt(perDay,2)+'</b></div><div><span class="lbl">Per 30 days</span><b>'+amt(perDay*30,2)+'</b></div></div><div class="note">Estimate at the last payout. Paid daily at 00:00 UTC.</div></div>'+
@@ -762,10 +762,10 @@ function api(url,body){
 }
 function applySettings(){
  var s=DB.settings;
- LISTING=s.swcListingDate?Date.parse(s.swcListingDate+'T00:00:00Z'):0;LISTING_TXT=s.swcListingDate?s.swcListingDate+' · 00:00 UTC':'Chưa công bố';
+ LISTING=s.swcListingDate?Date.parse(s.swcListingDate+'T00:00:00Z'):0;LISTING_TXT=s.swcListingDate?s.swcListingDate+' · 00:00 UTC':'Not yet announced';
  NODE.price=s.nodePrice;WD_LIMIT=s.wdLimit;if(DB.node){NODE.cap=DB.node.cap;SWAP_FEE=DB.node.swapFee}
  TASKS=s.tasks.filter(function(t){return !t.off});
- COINS.forEach(function(c){var base=DEF_COINS.filter(function(x){return x.sym===c.sym})[0];c.nets.forEach(function(x,i){var o=s.wd[c.sym+':'+x.n]||base.nets[i];x.min=o.min;x.fee=o.fee})});
+ COINS.forEach(function(c){var base=DEF_COINS.filter(function(x){return x.sym===c.sym})[0];c.nets=c.sym==='USDT'?JSON.parse(JSON.stringify(base.nets)):c.sym==='SWC'&&s.swcContract?[{n:'bep',min:.01,fee:.1}]:[];c.nets.forEach(function(x){var o=s.wd[c.sym+':'+x.n]||x;x.min=o.min;x.fee=o.fee});if(c.sym==='SWC')c.unlisted=!s.swcContract});
 }
 function applyState(j){
  DB.settings=j.settings;DB.total=j.totalShares;DB.node=j.node;DB.users={};applySettings();
@@ -784,7 +784,7 @@ function byRef(code){return code?users().filter(function(u){return u.ref===code}
 function friendsOf(u){return users().filter(function(x){return x.refBy===u.ref&&x.id!==u.id})}
 function poll(){
  if(BUSY||document.hidden)return;
- if(location.hash==='#admin'){adminPoll();return}
+ if(location.hash==='#system'){systemPoll();return}
  api('/api/state').then(function(j){
   if(BUSY||JSON.stringify(j)===LAST)return;
   var had=!!S;applyState(j);
@@ -910,7 +910,7 @@ function pickModal(act){
  var dep=act==='dep';
  openModal(head(dep?'Deposit':'Withdraw','Choose a coin')+
  '<div class="plist">'+COINS.map(function(c){
-  return '<button class="pick" data-c="'+c.sym+'"'+(c.unlisted?' disabled':'')+'>'+mk(c.sym)+'<span class="pn"><b>'+sy(c.sym)+(!c.unlisted&&(allLocked(c)||!c.nets.length)?LOCK:'')+'</b><span class="mut">'+c.name+'</span></span><span class="num pb">'+(c.unlisted?'Not available':f(bal(c.sym),c.dp))+'</span></button>';
+  return '<button class="pick" data-c="'+c.sym+'"'+(!c.nets.length?' disabled':'')+'>'+mk(c.sym)+'<span class="pn"><b>'+sy(c.sym)+(!c.unlisted&&(allLocked(c)||!c.nets.length)?LOCK:'')+'</b><span class="mut">'+c.name+'</span></span><span class="num pb">'+(!c.nets.length?'Transfers disabled':f(bal(c.sym),c.dp))+'</span></button>';
  }).join('')+'</div>',
  function(m){m.querySelector('.plist').addEventListener('click',function(e){var b=e.target.closest('.pick');if(!b||b.disabled)return;coinModal(b.dataset.c,act)})});
 }
@@ -980,7 +980,7 @@ function coinModal(sym,tab){
   }
   function dep(){
    var ns=C.nets;
-   if(!ns.length){setH('<div class="lockbox">'+LOCK+'<b>'+(C.unlisted?'No deposits':'No supported network')+'</b><p class="mut">'+sy(sym)+' can only be deposited on BEP20 (BSC). '+(C.unlisted?'This coin stays inside SEN Wallet.':'There is no official BEP20 version of this coin, so deposits are not available.')+'</p></div>');return}
+   if(!ns.length){setH('<div class="lockbox">'+LOCK+'<b>'+(C.unlisted?'No deposits':'No supported network')+'</b><p class="mut">'+sy(sym)+' can only be deposited on BEP20 (BSC). '+(C.unlisted?'Transfers are disabled. Only USDT and contract-enabled SWC are supported.':'Deposits are disabled for this coin.')+'</p></div>');return}
    if(!N||!ns.some(function(x){return x.n===N})){var op=ns.filter(function(x){return depOpen(sym,x.n)})[0];N=(op||ns[0]).n}
    var NT=NETS[N],open=depOpen(sym,N);
    var pills=netPills(ns.map(function(x){return {n:x.n,lock:!depOpen(sym,x.n)}}));
@@ -997,7 +997,7 @@ function coinModal(sym,tab){
    bd.querySelector('#ns').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;N=b.dataset.n;dep()});
   }
   function wd(){
-   if(!C.nets.length){setH('<div class="lockbox">'+LOCK+'<b>'+(C.unlisted?'No withdrawals':'No supported network')+'</b><p class="mut">'+sy(sym)+' can only be withdrawn on BEP20 (BSC). '+(C.unlisted?'This coin stays inside SEN Wallet.':'There is no official BEP20 version of this coin, so withdrawals are not available.')+'</p></div>');return}
+   if(!C.nets.length){setH('<div class="lockbox">'+LOCK+'<b>'+(C.unlisted?'No withdrawals':'No supported network')+'</b><p class="mut">'+sy(sym)+' can only be withdrawn on BEP20 (BSC). '+(C.unlisted?'Transfers are disabled. Only USDT and contract-enabled SWC are supported.':'Withdrawals are disabled for this coin.')+'</p></div>');return}
    if(!N||!C.nets.some(function(x){return x.n===N}))N=C.nets[0].n;
    var NT=NETS[N],P=C.nets.filter(function(x){return x.n===N})[0],pr=price(sym),swFee=pr!=null?P.fee*pr/SWC_PRICE:null;
    setH(netPills(C.nets)+
@@ -1052,7 +1052,7 @@ function coinModal(sym,tab){
    m.querySelectorAll('#tb button').forEach(function(b){b.classList.toggle('on',b.dataset.t===T)});
    if(T==='ov')return ov();
    if(T==='hist')return hist();
-   if(C.unlisted){setH('<div class="swcb"><div class="lbl">Listing countdown</div><div data-cd class="cd"></div><p class="note" style="margin:0">'+C.name+' ('+sym+') is valued at $'+f(SWC_PRICE,2)+' until listing on '+LISTING_TXT+'. Deposits and withdrawals open after listing.</p></div>');tickCd();return}
+   if(C.unlisted){setH('<div class="swcb"><div class="lbl">Listing countdown</div><div data-cd class="cd"></div><p class="note" style="margin:0">'+C.name+' ('+sym+') is valued at $'+f(SWC_PRICE,2)+' until listing on '+LISTING_TXT+'. Deposits and withdrawals open when System saves a verified BEP20 token contract.</p></div>');tickCd();return}
    if(T==='dep')dep();else wd();
   }
   m.querySelector('#tb').addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;T=b.dataset.t;N=null;sync_()});
@@ -1171,25 +1171,16 @@ function taskModal(id){
  var top='<span class="tag" style="margin-bottom:10px">'+PI[t.type]+'</span>';
  var rew='<div class="sum"><div><span class="mut">Reward</span><b class="gold num">'+f(reward(t))+' USDT</b></div><div><span class="mut">Experience</span><b>+'+t.xp+' XP</b></div></div>';
  if(t.type==='shortlink'){
-  openModal(head(esc(t.name))+top+rew+
-  '<div id="st"><button class="btn pri block" id="start" style="margin-top:16px">Start</button></div>'+
-  '<p class="note">Each shortlink can be completed once, then again after the waiting time. Find the verification code on the final page.</p>',
-  function(m){
+  openModal(head(esc(t.name))+top+rew+'<button class="btn pri block" id="start" style="margin-top:16px">Start shortlink</button><p class="note">Complete the shortlink steps. Its final reward link credits your signed-in account automatically. Keep this account signed in.</p><div class="err" id="te"></div>',function(m){
    m.querySelector('#start').addEventListener('click',function(){
-    var left=9,box=m.querySelector('#st');act('startTask',{id:t.id});if(t.url)window.open(t.url,'_blank','noopener');
-    box.innerHTML='<div class="fld"><div class="lbl">Redirecting through the shortlink… <b id="cd">'+left+'</b>s</div><div class="bar"><i id="pb" style="width:0%"></i></div></div>';
-    var iv=setInterval(function(){left--;var cd=m.querySelector('#cd');if(cd)cd.textContent=left;var pb=m.querySelector('#pb');if(pb)pb.style.width=((9-left)/9*100)+'%';
-     if(left<=0){clearInterval(iv);
-      box.innerHTML='<div class="fld"><label for="cod">Enter the verification code from the final page</label><input class="inp" id="cod" autocomplete="off" placeholder="SEN-XXXX"><div class="err" id="ce"></div></div><button class="btn pri block" id="ok" style="margin-top:12px">Verify and claim reward</button>';
-      m.querySelector('#ok').addEventListener('click',function(){
-       var lv0=lvl();
-       act('task',{id:t.id,code:m.querySelector('#cod').value},function(msg){m.querySelector('#ce').textContent=msg}).then(function(r){if(!r)return;closeModal();toast('+'+f(reward(t))+' USDT','ok');if(lvl()>lv0)levelUp()});
-      });
-     }},1000);
-    cleanups.push(function(){clearInterval(iv)});
+    var win=window.open('about:blank','_blank');
+    act('startTask',{id:t.id},function(msg){if(win)win.close();m.querySelector('#te').textContent=msg}).then(function(r){if(!r)return;var target=t.url||('/reward?token='+encodeURIComponent(t.rewardToken));if(win){win.opener=null;win.location=target}else location.href=target});
    });
-  });
-  return;
+  });return;
+ }
+ if(t.type==='app'){
+  var field={username:'Username',email:'Email',phone:'Phone number'}[t.field]||'Username';
+  openModal(head(esc(t.name))+top+rew+'<p class="note" style="white-space:pre-wrap">'+esc(t.instructions||'')+'</p>'+(t.url?'<a class="btn block" href="'+esc(t.url)+'" target="_blank" rel="noopener noreferrer">Open app</a>':'')+'<div class="fld"><label for="verification">'+field+'</label><input class="inp" id="verification" autocomplete="off"><div class="err" id="ve"></div></div><p class="note">Create your account and follow the requirements. Each identity can earn this task reward only once. Pending submissions reserve the identity until reviewed.</p><button class="btn pri block" id="submit-app">Submit for verification</button>',function(m){m.querySelector('#submit-app').addEventListener('click',function(){act('task',{id:t.id,verification:m.querySelector('#verification').value},function(msg){m.querySelector('#ve').textContent=msg}).then(function(r){if(r){closeModal();toast('Submitted, awaiting approval','ok')}})})});return;
  }
  var label=TYPES[t.type];var handle=S.linked[t.type];
  if(!handle){
@@ -1201,7 +1192,7 @@ function taskModal(id){
  '<div class="sum"><div><span class="mut">'+label+' account</span><b>'+esc(handle)+'</b></div></div>'+
  '<a class="btn block" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="'+esc(t.url||LINKS[t.type])+'" target="_blank" rel="noopener noreferrer">Open '+label+' to complete</a>'+
  '<button class="btn pri block" id="dn" style="margin-top:10px">I have completed it</button>'+
- '<p class="note">After you submit, the task is marked pending. The reward is paid once an admin approves it.</p>',
+ '<p class="note">After you submit, the task is marked pending. The reward is paid once an system approves it.</p>',
  function(m){m.querySelector('#dn').addEventListener('click',function(){
   act('task',{id:t.id}).then(function(r){if(!r)return;closeModal();toast('Submitted, awaiting approval','ok')});
  })});
@@ -1223,8 +1214,8 @@ function accountModal(edit){
  '<div class="pf-ref"><div class="grow"><span class="lbl">Invite link</span><span id="pfl" style="font-size:12px">'+esc(refLink(S.ref))+'</span></div><button class="btn sm pri" id="pflc" type="button">Copy</button></div>'+
  '</div><div class="col">'+
  '<div class="panel"><div class="sw-h"><b>Linked accounts</b><span class="chip '+(linked===LK.length?'ok':'no')+'">'+linked+' / '+LK.length+'</span></div><p class="note" style="margin:4px 0 4px">Needed to verify social tasks.</p>'+rows+'</div>'+
- (S.swcAllocation?'<div class="panel"><b>SWC theo shares đã chốt</b>'+kv('Ngày chốt',S.swcAllocation.date)+kv('Shares đã chốt',S.swcAllocation.shares+' / '+S.swcAllocation.totalShares)+kv('Tổng quyền nhận',f(S.swcAllocation.total,8)+' SWC')+kv('Đã phân bổ',f(S.swcAllocation.paid,8)+' SWC')+kv('Còn lại',f(S.swcAllocation.remaining,8)+' SWC')+kv('Kết thúc',S.swcAllocation.end)+'</div>':'')+
- '<div class="panel"><b>Tài liệu công khai</b><p><a href="/whitepaper">Sách trắng SWC</a> · <a href="/roadmap">Roadmap</a></p></div>'+
+ (S.swcAllocation?'<div class="panel"><b>SWC snapshot allocation</b>'+kv('Snapshot date',S.swcAllocation.date)+kv('Snapshot shares',S.swcAllocation.shares+' / '+S.swcAllocation.totalShares)+kv('Total entitlement',f(S.swcAllocation.total,8)+' SWC')+kv('Allocated',f(S.swcAllocation.paid,8)+' SWC')+kv('Remaining',f(S.swcAllocation.remaining,8)+' SWC')+kv('Ends',S.swcAllocation.end)+'</div>':'')+
+ '<div class="panel"><b>Public documents</b><p><a href="/whitepaper">SWC Whitepaper</a> · <a href="/roadmap">Roadmap</a></p></div>'+
  '<button class="btn block pf-out" id="lo" type="button">Log out</button></div></div>',
  function(m){
   m.classList.add('full');
@@ -1254,7 +1245,7 @@ function levelsModal(){
  '<p class="note">Each task gives 8 to 25 XP and the daily check-in gives 5 XP.</p>');
 }
 function route(){var h=(location.hash||'').replace('#','');return NAV.some(function(n){return n[0]===h})?h:'home'}
-var TXT={withdraw:'Withdrawal',task:'Task reward',swap:'Swap',exchange:'Diamond exchange',node:'SuperNode purchase','node-r':'SuperNode rewards',checkin:'Daily check-in',bonus:'Bonus',fee:'Withdrawal fee',deposit:'Deposit',ref:'Referral reward',adjust:'Admin adjustment'};
+var TXT={withdraw:'Withdrawal',task:'Task reward',swap:'Swap',exchange:'Diamond exchange',node:'SuperNode purchase','node-r':'SuperNode rewards',checkin:'Daily check-in',bonus:'Bonus',fee:'Withdrawal fee',deposit:'Deposit',ref:'Referral reward',adjust:'System adjustment'};
 function stText(st){return st==='ok'?'Completed':st==='no'?'Rejected':'Processing'}
 function stChip(st,extra){return '<span class="chip '+(st==='ok'?'ok':st==='no'?'no':'wait')+'"'+(extra||'')+'>'+stText(st)+'</span>'}
 function txRef(x){return x.ref||('SEN'+Math.floor(x.id).toString(36).toUpperCase())}
@@ -1368,7 +1359,7 @@ function vHomeMob(){
 }
 function nodeStrip(){
  var N=nodeState();
- return '<section class="card nstrip">'+NODE_ICON+'<div class="nt"><h2>SuperNode</h2><span class="chip '+(N.shares?'ok':'no')+'">'+(N.shares?'Earning':'No shares yet')+'</span></div><div class="num ns"><span class="lbl">Your shares</span><b>'+ni(N.shares)+'</b></div><div class="num ns"><span class="lbl">APY</span><b class="up">'+f(nodeApy(),2)+'%</b></div><button class="btn pri" data-act="node">Open</button></section>';
+ return '<section class="card nstrip">'+NODE_ICON+'<div class="nt"><h2>SuperNode</h2><span class="chip '+(N.shares?'ok':'no')+'">'+(N.shares?'Earning':'No shares yet')+'</span></div><div class="num ns"><span class="lbl">Your shares</span><b>'+ni(N.shares)+'</b></div><div class="num ns"><span class="lbl">365-day avg. APY</span><b class="up">'+f(nodeApy(),2)+'%</b></div><button class="btn pri" data-act="node">Open</button></section>';
 }
 function assetList(){var hz=!!S.hideZero;return COINS.filter(function(c){return !hz||c.sym==='SWC'||bal(c.sym)>0})}
 function hideTg(){return '<button class="tg" role="switch" aria-checked="'+(!!S.hideZero)+'" data-act="hidezero"><i></i>Hide 0 balances</button>'}
@@ -1377,7 +1368,7 @@ function vWalletDesk(){
  return '<div class="dgrid"><section class="card hero-bal c12 wbar"><div><div class="lbl">Estimated total value</div><div class="big num"><span data-tot data-dp="4">'+f(tot,4)+'</span> <span class="unit">USDT</span></div></div><div class="wal">'+allocBar()+'</div><div class="qbtns"><button class="btn pri" data-act="deposit">Deposit</button><button class="btn" data-act="withdraw">Withdraw</button><button class="btn" data-act="swap">Swap</button></div></section>'+
  '<div class="c12">'+nodeStrip()+'</div>'+
  '<section class="card c12"><div class="sec-h"><h2>Assets</h2>'+hideTg()+'</div><div class="tw"><table><thead><tr><th>Coin</th><th class="r">Price</th><th class="r">24h</th><th class="r">Balance</th><th class="r">Value (USD)</th><th></th></tr></thead><tbody>'+
- assetList().map(function(c){var dis=c.unlisted?' disabled title="Not listed yet"':'';return '<tr data-act="coin" data-coin="'+c.sym+'"><td><div class="cc">'+mk(c.sym)+'<div><b>'+sy(c.sym)+'</b>'+(c.unlisted?cdTag():'')+'<div class="mut">'+c.name+'</div></div></div></td><td class="r num">'+pxSpan(c.sym)+'</td><td class="r num">'+chgSpan(c.sym)+'</td><td class="r num">'+f(bal(c.sym),c.dp)+'</td><td class="r num">$<span data-val="'+c.sym+'">—</span></td><td><div class="acts-td"><button class="btn sm pri" data-act="deposit" data-coin="'+c.sym+'"'+dis+'>'+(!c.unlisted&&allLocked(c)?LOCK:'')+'Deposit</button><button class="btn sm" data-act="withdraw" data-coin="'+c.sym+'"'+dis+'>Withdraw</button><button class="btn sm" data-act="coin" data-coin="'+c.sym+'">Chart</button></div></td></tr>'}).join('')+'</tbody></table></div></section></div>';
+ assetList().map(function(c){var dis=!c.nets.length?' disabled title="Transfers disabled"':'';return '<tr data-act="coin" data-coin="'+c.sym+'"><td><div class="cc">'+mk(c.sym)+'<div><b>'+sy(c.sym)+'</b>'+(c.unlisted?cdTag():'')+'<div class="mut">'+c.name+'</div></div></div></td><td class="r num">'+pxSpan(c.sym)+'</td><td class="r num">'+chgSpan(c.sym)+'</td><td class="r num">'+f(bal(c.sym),c.dp)+'</td><td class="r num">$<span data-val="'+c.sym+'">—</span></td><td><div class="acts-td"><button class="btn sm pri" data-act="deposit" data-coin="'+c.sym+'"'+dis+'>'+(!c.unlisted&&allLocked(c)?LOCK:'')+'Deposit</button><button class="btn sm" data-act="withdraw" data-coin="'+c.sym+'"'+dis+'>Withdraw</button><button class="btn sm" data-act="coin" data-coin="'+c.sym+'">Chart</button></div></td></tr>'}).join('')+'</tbody></table></div></section></div>';
 }
 function vWalletMob(){
  var tot=totalUSDT();
@@ -1387,7 +1378,7 @@ function vWalletMob(){
 function taskParts(){
  var fl=[['all','All']].concat(Object.keys(TYPES).map(function(k){return [k,TYPES[k]]}));
  var pend=TASKS.filter(function(t){return taskInfo(t).k==='pending'}).length;
- return {list:TASKS.filter(function(t){return FILTER==='all'||t.type===FILTER}),
+ return {list:TASKS.filter(function(t){return FILTER==='all'||t.type===FILTER}).toSorted(function(a,b){var ranks={open:0,pending:1,cool:2,done:3};return ranks[taskInfo(a).k]-ranks[taskInfo(b).k]}),
   intro:'<p class="mut" style="margin:0 0 14px">USDT rewards include your level bonus of <b class="gold">+'+bonus()+'%</b>.'+(pend?' Pending approval: <b>'+pend+'</b>.':'')+'</p>',
   filters:'<div class="filters" role="tablist">'+fl.map(function(x){return '<button data-act="filter" data-k="'+x[0]+'" class="'+(FILTER===x[0]?'on':'')+'">'+x[1]+'</button>'}).join('')+'</div>'};
 }
@@ -1460,7 +1451,7 @@ function authModal(mode){
 }
 function landing(){
  var d=DESK.matches;
- var links=[['features','Features'],['markets','Markets'],['security','Safety'],['earn','Earn'],['swc','SWC'],['documents','Sách trắng & Roadmap'],['faq','FAQ']];
+ var links=[['features','Features'],['markets','Markets'],['security','Safety'],['earn','Earn'],['swc','SWC'],['documents','Whitepaper & Roadmap'],['faq','FAQ']];
  var navA=links.map(function(l){return '<a href="#'+l[0]+'">'+l[1]+'</a>'}).join('');
  var brandA='<a class="brand" href="#top"><img src="'+LOGO+'" alt="">SEN Wallet</a>';
  var listed=COINS.filter(function(c){return !c.unlisted});
@@ -1475,7 +1466,7 @@ function landing(){
   '<svg class="spark" viewBox="0 0 300 84" preserveAspectRatio="none"><path d="M0 66L25 58L50 63L75 44L100 50L125 34L150 41L175 28L200 33L225 18L250 26L275 12L300 16V84H0Z" fill="#f5b800" fill-opacity=".12"/><path d="M0 66L25 58L50 63L75 44L100 50L125 34L150 41L175 28L200 33L225 18L250 26L275 12L300 16" fill="none" stroke="#f5b800" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>'+
   ['USDT','BTC','ETH'].map(function(s){return '<div class="ph-row" style="margin-right:150px">'+mk(s)+'<b>'+sy(s)+'</b><span class="mut">'+coin(s).name+'</span></div>'}).join('')+'</div></div></div>';
 
- var copy='<h1>Your crypto, <em>one simple wallet.</em></h1><p class="lp-lead">Hold '+listed.length+' major coins plus SWC, follow live prices, swap for a 1% fee and deposit or withdraw on BEP20 (BSC). Earn USDT on the side with simple tasks.</p>'+
+ var copy='<h1>Your crypto, <em>one simple wallet.</em></h1><p class="lp-lead">Hold '+listed.length+' major coins plus SWC, follow live prices, swap for a 1% fee and deposit or withdraw USDT and enabled SWC on BEP20 (BSC). Earn USDT on the side with simple tasks.</p>'+
   '<div class="lp-cta"><button class="btn pri lg" data-auth="reg">Create free wallet</button><button class="btn lg" data-auth="login">Log in</button></div>';
  var trust='<div class="lp-trust"><div><b>'+COINS.length+'</b>coins</div><div><b>BEP20</b>network</div><div><b>1%</b>swap fee</div></div>';
  var hero=d?'<section class="lp-hero" id="top"><div class="wrap"><div>'+copy+trust+'</div><div><div class="scene">'+win+phone+'</div><p class="cap">Interface preview. Balances shown are samples.</p></div></div></section>'
@@ -1509,23 +1500,23 @@ function landing(){
  var tasks=Object.keys(TYPES).map(function(k){var m=0;TASKS.forEach(function(t){if(t.type===k&&t.usdt>m)m=t.usdt});return '<div class="lp-card" style="padding:16px"><span class="tag">'+PI[k]+'</span><h3>'+TYPES[k]+'</h3><p class="gold num">Up to '+f(m)+' USDT</p></div>'}).join('');
  var earn3=[
   ['Tasks and levels','Tasks and daily check-ins give XP. Higher levels add up to +'+LEVELS[4].b+'% to task rewards.'],
-  ['SuperNode','Only '+ni(NODE.cap)+' shares exist, at '+NODE.price+' USDT each. The pool of each day is shared equally by the shares sold and paid at 00:00 UTC the next day. The APY changes every day and is not guaranteed.'],
+  ['SuperNode','Only '+ni(NODE.cap)+' shares exist, at '+NODE.price+' USDT each. The pool of each day is shared equally by the shares sold and paid at 00:00 UTC the next day. The APY is the trailing 365-day average and is not guaranteed.'],
   ['Referrals','Earn '+LEVELS[0].ref+'% to '+LEVELS[4].ref+'% commission, plus 1 Diamond for every 1 USDT your friends earn and '+DB.settings.nodeRef+'% when they buy SuperNode shares.']
  ].map(function(x){return '<div class="lp-card"><h3 style="margin-top:0">'+x[0]+'</h3><p class="mut">'+x[1]+'</p></div>'}).join('');
  var lv=d?'<div class="card" style="margin-top:16px"><table><thead><tr><th>Level</th><th>XP required</th><th class="r">Task bonus</th><th class="r">Referral commission</th></tr></thead><tbody>'+LEVELS.map(function(L,i){return '<tr><td><span class="lvr">'+lvIcon(i,28)+'<b>'+L.n+'</b></span></td><td class="num">'+ni(L.xp)+' XP</td><td class="r up num">+'+L.b+'%</td><td class="r num">'+L.ref+'%</td></tr>'}).join('')+'</tbody></table></div>'
   :'<div class="swipe" style="margin-top:12px">'+LEVELS.map(function(L,i){return '<div class="lp-card" style="flex-basis:46%;text-align:center">'+lvIcon(i,44)+'<h3>'+L.n+'</h3><p class="mut num">'+ni(L.xp)+' XP<br><span class="up">+'+L.b+'%</span> · '+L.ref+'% ref</p></div>'}).join('')+'</div>';
 
- var steps=[['Create your wallet','Sign up with an email and password.'],['Add funds or earn','Send USDT (BEP20) to your address, or complete tasks.'],['Swap and withdraw','Change coins for free and send them out on their own networks.']]
+ var steps=[['Create your wallet','Sign up with an email and password.'],['Add funds or earn','Send USDT (BEP20) to your address, or complete tasks.'],['Swap and withdraw','Swap coins for a 1% fee and withdraw USDT or enabled SWC on BEP20.']]
   .map(function(x,i){return '<div class="lp-card"><span class="step-n">'+(i+1)+'</span><h3>'+x[0]+'</h3><p class="mut">'+x[1]+'</p></div>'}).join('');
 
  var faq=[
-  ['Which coins and networks can I use?','The wallet holds '+listed.map(function(c){return c.sym}).join(', ')+' and SWC. Deposits and withdrawals use BEP20 (BNB Smart Chain) only, to your own address. SWC stays inside the wallet.'],
+  ['Which coins and networks can I use?','The wallet holds '+listed.map(function(c){return c.sym}).join(', ')+' and SWC. Deposits and withdrawals use BEP20 (BNB Smart Chain) only, to your own address. Only USDT transfers are open by default; SWC transfers open when System saves a verified BEP20 contract. Other coin transfers are disabled.'],
   ['Who holds the keys?','SEN Wallet does. Each account gets its own deposit address, and the platform keeps its recovery phrase. You do not receive it, so keep only what you are comfortable leaving with the platform.'],
   ['Does swapping cost anything?','Yes, a flat 1% fee, which goes into the SuperNode pool. The rate follows live market prices.'],
   ['How do I withdraw?','Choose a coin and network, then enter or scan the address. The minimum and fee are shown before you confirm. You can pay the fee in SWC.'],
   ['What is SWC?','SWC (SEN Wallet Coin) is the wallet’s own coin, shown at $'+f(SWC_PRICE,2)+' before its planned listing on '+LISTING_TXT+'. This is not a market price.'],
   ['What are Diamonds?','You receive 1 Diamond for every 1 USDT your invited friends earn. You can exchange them for SWC.'],
-  ['How do I earn USDT?','Complete Shortlink, YouTube, Facebook, Telegram and X tasks. Shortlinks are verified with a code; social tasks are paid after admin approval.']
+  ['How do I earn USDT?','Complete Shortlink, App, YouTube, Facebook, Telegram and X tasks. Shortlinks use a final reward URL; social and App tasks are paid after System approval.']
  ].map(function(q){return '<details><summary><span>'+q[0]+'</span></summary><p>'+q[1]+'</p></details>'}).join('');
 
  var sec=function(id,alt,title,sub,body){return '<section class="lp-sec'+(alt?' alt':'')+'" id="'+id+'"><div class="wrap"><h2 class="lp-h2">'+title+'</h2><p class="lp-sub">'+sub+'</p>'+body+'</div></section>'};
@@ -1539,8 +1530,8 @@ function landing(){
  '<section class="lp-sec" id="security"><div class="wrap'+(d?' split':'')+'"><div><h2 class="lp-h2">Built to help you avoid mistakes</h2><p class="lp-sub">Crypto transfers cannot be undone, so the wallet checks and tells you before you send.</p></div><div'+(d?' class="g2"':'')+'>'+safeHtml+'</div></div></section>'+
  sec('earn',true,'Earn while you hold','Optional ways to add to your balance.',(d?'<div class="g5">'+tasks+'</div><div class="g3" style="margin-top:16px">'+earn3+'</div>':'<div class="swipe">'+tasks.replace(/padding:16px/g,'padding:16px;flex-basis:46%')+'</div><div class="g3" style="margin-top:8px">'+earn3+'</div>')+lv)+
  '<section class="lp-sec" id="swc"><div class="wrap"><div class="swc"><div><h2 class="lp-h2">SEN Wallet Coin</h2><p class="mut" style="margin:0">The coin of the SEN Wallet project, shown at $'+f(SWC_PRICE,2)+' before listing.</p><ul><li>Exchange referral Diamonds for SWC</li><li>Take SuperNode rewards in SWC with a 20% boost</li><li>Pay withdrawal fees in SWC and receive the full amount</li></ul></div><div><span class="lbl">Planned listing: '+LISTING_TXT+'</span><div data-cd class="cd"></div><button class="btn pri block lg" data-auth="reg">Join SEN Wallet</button></div></div></div></section>'+
- sec('documents',true,'Sách trắng & Roadmap','Kế hoạch SWC công khai: 500.000 SWC tổng cung.',
- '<div class="g3"><div class="lp-card"><h3>Sách trắng SWC</h3><p class="mut">Phân bổ 100% tổng cung; 55% (275.000 SWC) dành cho người giữ shares.</p><a class="btn pri" href="/whitepaper">Đọc sách trắng</a></div><div class="lp-card"><h3>Roadmap</h3><p class="mut">Public Sale: 01–25/02/2027. Chốt tỷ lệ shares ngày niêm yết, phân bổ hàng ngày trong 12 tháng sau đó.</p><a class="btn" href="/roadmap">Xem Roadmap</a></div><div class="lp-card"><h3>Hợp đồng SWC · BEP20</h3><p class="mut" style="overflow-wrap:anywhere">'+(DB.settings.swcContract?'<a href="https://bscscan.com/address/'+esc(DB.settings.swcContract)+'" target="_blank" rel="noopener noreferrer">'+esc(DB.settings.swcContract)+'</a>':'Chưa công bố — admin sẽ cập nhật')+'</p><p class="note">Công bố địa chỉ không tự mở nạp/rút SWC trên chuỗi.</p></div></div>')+
+ sec('documents',true,'Whitepaper & Roadmap','Public SWC plan: 500,000 SWC total supply.',
+ '<div class="g3"><div class="lp-card"><h3>SWC Whitepaper</h3><p class="mut">Full supply allocation; 55% (275,000 SWC) for share holders.</p><a class="btn pri" href="/whitepaper">Read the Whitepaper</a></div><div class="lp-card"><h3>Roadmap</h3><p class="mut">Public Sale: 01–25 February 2027. Shares are snapshotted on the listing date, followed by daily allocation for 12 months.</p><a class="btn" href="/roadmap">View the Roadmap</a></div><div class="lp-card"><h3>SWC Contract · BEP20</h3><p class="mut" style="overflow-wrap:anywhere">'+(DB.settings.swcContract?'<a href="https://bscscan.com/address/'+esc(DB.settings.swcContract)+'" target="_blank" rel="noopener noreferrer">'+esc(DB.settings.swcContract)+'</a>':'Not yet announced — System will update this')+'</p><p class="note">Saving a verified token contract enables SWC deposits and withdrawals on BEP20.</p></div></div>')+
  sec('how',true,'Start in three steps','From sign-up to your first transfer.','<div class="g3">'+steps+'</div>')+
  '<section class="lp-sec" id="faq"><div class="wrap narrowp faq"><h2 class="lp-h2">Questions</h2>'+faq+'</div></section>'+
  '<section class="lp-sec alt"><div class="wrap center"><h2 class="lp-h2">Open your SEN Wallet</h2><p class="lp-sub" style="margin-inline:auto">Free to create. All your coins in one place.</p><button class="btn pri lg" data-auth="reg">Create free wallet</button></div></section>'+
@@ -1553,25 +1544,25 @@ function landing(){
  }
  paintPx();setStatus(wsState);tickCd();
 }
-/* ---------- admin ---------- */
+/* ---------- system ---------- */
 var ATAB='home',AREQ='wd',AQ='',ADM=null,ALAST='';
-function adminLoad(){
- return api('/api/admin/state').then(function(j){
+function systemLoad(){
+ return api('/api/system/state').then(function(j){
   var s=JSON.stringify(j),changed=s!==ALAST;ALAST=s;ADM=j;
   DB.settings=j.settings;DB.log=j.log;DB.total=j.totalShares;DB.node=j.node;DB.users={};j.users.forEach(function(u){DB.users[u.id]=u});applySettings();
   return changed;
  });
 }
-function adminView(){
- if(!ADM){api('/api/admin/status').then(function(s){if(location.hash!=='#admin')return;if(!s.ok){adminGate(s.setup);return}return adminLoad().then(adminDraw)}).catch(function(e){$('#app').innerHTML='<div class="agate"><div class="card">'+esc(e.message)+'</div></div>'});return}
- adminDraw();
+function systemView(){
+ if(!ADM){api('/api/system/status').then(function(s){if(location.hash!=='#system')return;if(!s.ok){systemGate(s.setup);return}return systemLoad().then(systemDraw)}).catch(function(e){$('#app').innerHTML='<div class="agate"><div class="card">'+esc(e.message)+'</div></div>'});return}
+ systemDraw();
 }
-function adminPoll(){
+function systemPoll(){
  if(!ADM)return;
- adminLoad().then(function(changed){if(changed&&ATAB!=='set'&&!overlay&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))adminDraw()}).catch(function(e){if(/login required/i.test(e.message)){ADM=null;closeModal();adminView()}});
+ systemLoad().then(function(changed){if(changed&&ATAB!=='set'&&!overlay&&!(document.activeElement&&document.activeElement.tagName==='INPUT'))systemDraw()}).catch(function(e){if(/login required/i.test(e.message)){ADM=null;closeModal();systemView()}});
 }
-function adminDo(name,body,ok,onFail){
- return api('/api/admin/do/'+name,body).then(function(){return adminLoad()}).then(function(){closeModal();adminDraw();toast(ok,'ok')})
+function systemDo(name,body,ok,onFail){
+ return api('/api/system/do/'+name,body).then(function(){return systemLoad()}).then(function(){closeModal();systemDraw();toast(ok,'ok')})
   .catch(function(e){if(onFail)onFail(e.message);else toast(esc(e.message),'bad')});
 }
 function pendingList(){
@@ -1595,25 +1586,25 @@ function askModal(title,sub,label,value,btn,run){
 function who(u){return '<div class="grow"><b>'+esc(u.name)+'</b><div class="mut">'+esc(u.email)+'</div></div>'}
 function kv(k,v,copy){return '<div class="akv"><span>'+k+'</span><b>'+esc(v)+'</b>'+(copy?'<button class="lnk" data-adm="copy" data-v="'+esc(v)+'" type="button">Copy</button>':'')+'</div>'}
 function reqBtns(kind,uid,key,ok){return '<div class="inrow" style="margin-top:12px"><button class="btn pri" style="flex:1" data-adm="ok" data-k="'+kind+'" data-u="'+uid+'" data-r="'+esc(key)+'">'+(ok||'Approve')+'</button><button class="btn pf-out" style="flex:1" data-adm="no" data-k="'+kind+'" data-u="'+uid+'" data-r="'+esc(key)+'">Reject</button></div>'}
-function isAutoNet(x){return x.coin==='USDT'&&x.net==='bep'&&!x.stuck}
+function isAutoNet(x){return (x.coin==='USDT'||x.coin==='SWC'&&DB.settings.swcContract)&&x.net==='bep'&&!x.stuck}
 function aRequests(){
  var P=pendingList(),tabs=[['wd','Withdrawals'],['task','Tasks']];
  var cards=P[AREQ].map(function(p){
   var body,amt,key,ok;
-  if(AREQ==='task'){key=p.id;amt='+'+f(p.s.usdt*(1+LEVELS[lvl(p.u)].b/100))+' USDT';body=kv('Task',p.s.name)+kv('Platform',TYPES[p.s.type])+kv('Username',p.u.linked[p.s.type]||'Not linked',true)+kv('Submitted',dt(p.s.at))}
+  if(AREQ==='task'){key=p.id;amt='+'+f(p.s.usdt*(1+LEVELS[lvl(p.u)].b/100))+' USDT';body=kv('Task',p.s.name)+kv('Platform',TYPES[p.s.type])+kv(p.s.field||'Username',p.s.verification||p.u.linked[p.s.type]||'Not linked',true)+kv('Submitted',dt(p.s.at))}
   else{var x=p.x,m=x.meta;key=x.ref;amt=f(Math.abs(x.amt),coin(x.coin).dp)+' '+x.coin;ok=isAutoNet(x)?'Approve & send':'Mark as sent';
    body=(x.stuck?'<p class="err">Automatic sending could not be confirmed. Check the hash on BscScan before you act.</p>'+kv('Hash',x.hash,true):'')+kv('Network',m.Network)+kv('Send to',m.Address,true)+kv('Send exactly',m['You receive'],true)+kv('Fee',m.Fee)+kv('Requested',dt(x.at))+kv('Reference',x.ref)}
   return '<article class="card"><div class="ahead">'+who(p.u)+'<b class="gold num">'+amt+'</b></div>'+body+reqBtns(AREQ,p.u.id,key,ok)+'</article>';
  }).join('');
  var q=autoQueue();
  return '<div class="seg" style="margin:0">'+tabs.map(function(t){return '<button type="button" data-adm="req" data-k="'+t[0]+'" class="'+(AREQ===t[0]?'on':'')+'">'+t[1]+(P[t[0]].length?' <span class="badge">'+P[t[0]].length+'</span>':'')+'</button>'}).join('')+'</div>'+
- (AREQ==='wd'&&q.length?'<div class="card"><b>Sending automatically ('+q.length+')</b>'+q.map(function(p){return kv(esc(p.u.email),p.x.send+' USDT'+(p.x.hash?' · sent':' · queued'))}).join('')+'</div>':'')+
+ (AREQ==='wd'&&q.length?'<div class="card"><b>Sending automatically ('+q.length+')</b>'+q.map(function(p){return kv(esc(p.u.email),p.x.send+' '+p.x.coin+(p.x.hash?' · sent':' · queued'))}).join('')+'</div>':'')+
  (cards?'<div class="alist-g">'+cards+'</div>':'<div class="card empty">Nothing waiting for review.</div>');
 }
 function walletCard(){
  var w=ADM.wallet,s=ADM.sweep;
- return '<section class="card"><div class="sw-h"><h2 style="margin:0">Admin wallet</h2><span class="chip '+(DB.settings.autoOn?'ok':'no')+'">'+(DB.settings.autoOn?'Auto withdraw on':'Auto withdraw off')+'</span></div>'+kv('Address',w.address,true)+Object.keys(w.tokens||{}).map(function(k){return kv(k==='BNB'?'BNB (gas and BNB withdrawals)':k,f(w.tokens[k],k==='BNB'?5:k==='BTC'?8:4))}).join('')+(w.error?'<p class="err">'+esc(w.error)+'</p>':'')+
- '<button class="btn pri block" data-adm="sweep" type="button" style="margin-top:10px"'+(s.running?' disabled':'')+'>'+(s.running?'Collecting '+s.done+' / '+s.total+'…':'Collect all coins to admin wallet')+'</button>'+
+ return '<section class="card"><div class="sw-h"><h2 style="margin:0">System wallet</h2><span class="chip '+(DB.settings.autoOn?'ok':'no')+'">'+(DB.settings.autoOn?'Auto withdraw on':'Auto withdraw off')+'</span></div>'+kv('Address',w.address,true)+Object.keys(w.tokens||{}).map(function(k){return kv(k==='BNB'?'BNB (gas only)':k,f(w.tokens[k],k==='BNB'?5:k==='BTC'?8:4))}).join('')+(w.error?'<p class="err">'+esc(w.error)+'</p>':'')+
+ '<button class="btn pri block" data-adm="sweep" type="button" style="margin-top:10px"'+(s.running?' disabled':'')+'>'+(s.running?'Collecting '+s.done+' / '+s.total+'…':'Collect all coins to system wallet')+'</button>'+
  (!s.running&&s.total+s.errors.length?'<p class="note">Last run: '+f(s.moved,2)+' USDT value from '+(s.done-s.errors.length)+' wallet(s).</p>':'')+s.errors.slice(0,5).map(function(e){return '<p class="err">'+esc(e)+'</p>'}).join('')+'</section>';
 }
 function aHome(){
@@ -1623,7 +1614,7 @@ function aHome(){
  var I=nodeInfo();
  return walletCard()+'<h2>Waiting for you</h2><div class="a2">'+go('wd','Withdrawals',P.wd.length)+go('task','Tasks',P.task.length)+'</div>'+
  '<h2>System</h2><div class="a2">'+kpi('Users',ni(U.length))+kpi('User USDT balances',f(owed,2))+kpi('Shares held',ni(DB.total))+kpi('Share sales (USDT)',f(sales,2))+kpi('Pool today (USDT)',f(I.today,2))+kpi('Pool total (USDT)',f(I.total,2))+kpi('Referral paid (USDT)',f(ref,2))+'</div>'+
- '<h2>Admin log</h2><div class="card">'+(DB.log.slice(0,12).map(function(l){return '<div class="row"><div class="grow"><div class="t">'+esc(l.msg)+'</div><div class="r">'+dt(l.at)+'</div></div></div>'}).join('')||'<div class="empty">No actions yet.</div>')+'</div>';
+ '<h2>System log</h2><div class="card">'+(DB.log.slice(0,12).map(function(l){return '<div class="row"><div class="grow"><div class="t">'+esc(l.msg)+'</div><div class="r">'+dt(l.at)+'</div></div></div>'}).join('')||'<div class="empty">No actions yet.</div>')+'</div>';
 }
 function userRows(){
  var q=AQ.toLowerCase(),l=users().filter(function(u){return !q||(u.name+' '+u.email+' '+u.ref+' '+u.address).toLowerCase().indexOf(q)>-1}).sort(function(a,b){return b.at-a.at});
@@ -1640,40 +1631,40 @@ function userModal(uid){
  '<div class="panel"><b>Balances</b>'+hold+'</div></div><div class="col">'+
  '<form class="panel" id="adj" novalidate><b>Adjust balance</b><div class="inrow" style="margin-top:10px"><select class="inp" id="ac" style="width:110px" aria-label="Coin">'+COINS.map(function(c){return '<option value="'+c.sym+'">'+sy(c.sym)+'</option>'}).join('')+'</select><input class="inp num" id="aa" placeholder="+10 or -5" aria-label="Amount"></div><input class="inp" id="ar" placeholder="Reason (the user sees this)" style="margin-top:8px" aria-label="Reason"><div class="err" id="ae"></div><button class="btn pri block" type="submit" style="margin-top:8px">Apply</button></form>'+
  (u.locked?'<button class="btn block" id="lk" type="button">Unlock account</button>':'')+
- '<button class="btn block pf-out" id="deluser" type="button">Xóa tài khoản vĩnh viễn</button><p class="note">Trả lại '+u.node.shares+' shares để hệ thống bán lại, không hoàn tiền mua shares. Xử lý hết tiền, thưởng chưa nhận, quyền nhận SWC đã chốt, nhiệm vụ và giao dịch chờ trước khi xóa. Diamonds sẽ bị xóa.</p>'+
+ '<button class="btn block pf-out" id="deluser" type="button">Permanently delete account</button><p class="note">Return '+u.node.shares+' shares for resale, without refunding purchases. Clear balances, unpaid rewards, SWC entitlements and pending work first. Diamonds will be deleted.</p>'+
  '<div class="panel"><b>Latest activity</b>'+(u.tx.slice(0,15).map(function(x){return '<div class="row"><div class="grow"><div class="t">'+esc(x.title)+'</div><div class="r"><span>'+dt(x.at)+'</span>'+stChip(x.st)+'</div></div><b class="num" style="font-size:13px;text-align:right">'+esc(txAmtText(x))+'</b></div>'}).join('')||'<div class="empty">No activity.</div>')+'</div></div></div>',
  function(m){
   m.classList.add('full');
   m.querySelector('#sp').addEventListener('click',function(){
    var box=m.querySelector('#ph');
-   box.innerHTML='<form id="pf" novalidate><input class="inp" id="pp2" type="password" placeholder="Admin password" aria-label="Admin password" autocomplete="current-password"><div class="err" id="pe"></div><button class="btn block" type="submit" style="margin-top:6px">Show 12 words</button></form>';
+   box.innerHTML='<form id="pf" novalidate><input class="inp" id="pp2" type="password" placeholder="System password" aria-label="System password" autocomplete="current-password"><div class="err" id="pe"></div><button class="btn block" type="submit" style="margin-top:6px">Show 12 words</button></form>';
    box.querySelector('#pf').addEventListener('submit',function(e){
     e.preventDefault();
-    api('/api/admin/phrase',{uid:uid,password:box.querySelector('#pp2').value}).then(function(j){
-     box.innerHTML='<ol class="words">'+j.phrase.split(' ').map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ol><p class="note">Anyone with these words controls this wallet. This view was written to the admin log.</p>';
+    api('/api/system/phrase',{uid:uid,password:box.querySelector('#pp2').value}).then(function(j){
+     box.innerHTML='<ol class="words">'+j.phrase.split(' ').map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ol><p class="note">Anyone with these words controls this wallet. This view was written to the system log.</p>';
      setTimeout(function(){if(box.isConnected)box.innerHTML='<p class="note">Hidden again.</p>'},60000);
     }).catch(function(er){box.querySelector('#pe').textContent=er.message});
    });
   });
   m.querySelector('#adj').addEventListener('submit',function(e){
    e.preventDefault();var er=m.querySelector('#ae');
-   adminDo('adjust',{uid:uid,coin:m.querySelector('#ac').value,amount:Number(m.querySelector('#aa').value.trim()),reason:m.querySelector('#ar').value.trim()},'Balance updated',function(msg){er.textContent=msg});
+   systemDo('adjust',{uid:uid,coin:m.querySelector('#ac').value,amount:Number(m.querySelector('#aa').value.trim()),reason:m.querySelector('#ar').value.trim()},'Balance updated',function(msg){er.textContent=msg});
   });
-  var unlock=m.querySelector('#lk');if(unlock)unlock.addEventListener('click',function(){adminDo('lock',{uid:uid,locked:false},'Account unlocked')});
-  m.querySelector('#deluser').addEventListener('click',function(){askModal('Xóa tài khoản vĩnh viễn','Xóa thông tin đăng nhập, ví và lịch sử của tài khoản; trả lại '+u.node.shares+' shares để bán lại. Không thể hoàn tác.','Nhập chính xác email '+u.email,'','Xác nhận xóa',function(value,fail){adminDo('deleteUser',{uid:uid,confirmation:value},'Đã xóa tài khoản và trả shares về hệ thống',fail)})});
+  var unlock=m.querySelector('#lk');if(unlock)unlock.addEventListener('click',function(){systemDo('lock',{uid:uid,locked:false},'Account unlocked')});
+  m.querySelector('#deluser').addEventListener('click',function(){askModal('Permanently delete account','Delete the account credentials, wallet and history; return '+u.node.shares+' shares for resale. This cannot be undone.','Enter the exact email '+u.email,'','Confirm deletion',function(value,fail){systemDo('deleteUser',{uid:uid,confirmation:value},'Account deleted and shares returned to the system',fail)})});
  });
 }
 function aTasks(){
  return '<button class="btn pri block" data-adm="tedit" data-id="">Add task</button><div class="alist">'+DB.settings.tasks.map(function(t){
-  return '<div class="arow"><span class="tag">'+PI[t.type]+'</span><span class="mn"><b>'+esc(t.name)+'</b><span class="mut num">'+f(t.usdt)+' USDT · '+t.xp+' XP'+(t.code?' · '+esc(t.code):'')+'</span></span><button class="tg" role="switch" aria-checked="'+(!t.off)+'" aria-label="Task enabled" data-adm="ttoggle" data-id="'+t.id+'" type="button"><i></i></button><button class="btn sm" data-adm="tedit" data-id="'+t.id+'" type="button">Edit</button></div>'}).join('')+'</div>';
+  return '<div class="arow"><span class="tag">'+PI[t.type]+'</span><span class="mn"><b>'+esc(t.name)+'</b><span class="mut num">'+f(t.usdt)+' USDT · '+t.xp+' XP'+'</span></span><button class="tg" role="switch" aria-checked="'+(!t.off)+'" aria-label="Task enabled" data-adm="ttoggle" data-id="'+t.id+'" type="button"><i></i></button><button class="btn sm" data-adm="tedit" data-id="'+t.id+'" type="button">Edit</button></div>'}).join('')+'</div>';
 }
 function taskEdit(id){
  var t=DB.settings.tasks.filter(function(x){return x.id===id})[0]||{type:'telegram',name:'',usdt:.005,xp:10,cool:0,url:'',code:''};
  var fl=function(i,l,v,m){return '<div class="fld"><label for="'+i+'">'+l+'</label><input class="inp" id="'+i+'" value="'+esc(v)+'"'+(m?' inputmode="decimal"':'')+' autocomplete="off"></div>'};
- openModal(head(id?'Edit task':'Add task')+'<form id="tf" novalidate><div class="fld"><label for="ty">Platform</label><select class="inp" id="ty">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t.type?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select></div>'+fl('tn','Task name',t.name)+fl('tu','Reward (USDT)',t.usdt,1)+fl('tx','XP',t.xp,1)+fl('tc','Repeat after (hours, 0 = once)',t.cool/36e5,1)+fl('tl','Link (https://…)',t.url||'')+fl('tk','Verification code (Shortlink only)',t.code||'')+'<div class="err" id="ae"></div><button class="btn pri block" type="submit" style="margin-top:12px">Save task</button></form>',function(m){
+ openModal(head(id?'Edit task':'Add task')+'<form id="tf" novalidate><div class="fld"><label for="ty">Platform</label><select class="inp" id="ty">'+Object.keys(TYPES).map(function(k){return '<option value="'+k+'"'+(k===t.type?' selected':'')+'>'+TYPES[k]+'</option>'}).join('')+'</select></div>'+fl('tn','Task name',t.name)+fl('tu','Reward (USDT)',t.usdt,1)+fl('tx','XP',t.xp,1)+fl('tc','Repeat after (hours, 0 = once)',t.cool/36e5,1)+fl('tl','Link (https://…)',t.url||'')+'<div class="fld"><label for="instructions">App requirements / method</label><textarea class="inp" id="instructions">'+esc(t.instructions||'')+'</textarea></div><div class="fld"><label for="field">App verification information</label><select class="inp" id="field">'+['username','email','phone'].map(function(k){return '<option value="'+k+'"'+(t.field===k?' selected':'')+'>'+k+'</option>'}).join('')+'</select></div>'+(t.rewardToken?'<div class="fld"><label for="reward-link">Shortlink reward URL (use as the final destination)</label><input class="inp" id="reward-link" readonly value="'+esc(location.origin+'/reward?token='+t.rewardToken)+'"></div>':'<p class="note">Save a Shortlink task to generate its reward URL, then edit it to copy the URL and set your shortened link.</p>')+'<div class="err" id="ae"></div><button class="btn pri block" type="submit" style="margin-top:12px">Save task</button></form>',function(m){
   m.querySelector('#tf').addEventListener('submit',function(e){
    e.preventDefault();var g=function(i){return m.querySelector('#'+i).value.trim()};
-   adminDo('saveTask',{id:id,task:{type:g('ty'),name:g('tn'),usdt:Number(g('tu')),xp:Number(g('tx')),cool:Number(g('tc'))*36e5,url:g('tl'),code:g('tk')}},'Task saved',function(msg){m.querySelector('#ae').textContent=msg});
+   systemDo('saveTask',{id:id,task:{type:g('ty'),name:g('tn'),usdt:Number(g('tu')),xp:Number(g('tx')),cool:Number(g('tc'))*36e5,url:g('tl'),instructions:g('instructions'),field:g('field')}},'Task saved',function(msg){m.querySelector('#ae').textContent=msg});
   });
  });
 }
@@ -1683,9 +1674,9 @@ function aSettings(){
  var nets='';
  COINS.forEach(function(c){c.nets.forEach(function(x){var k=c.sym+':'+x.n;
   nets+='<details class="anet" data-key="'+k+'"><summary>'+mk(c.sym)+'<span class="grow">'+sy(c.sym)+' · '+NETS[x.n].label+'</span><span class="chip '+(k==='USDT:bep'?'ok':'no')+'">'+(k==='USDT:bep'?'Automatic':'Manual')+'</span></summary><div class="inrow"><div class="fld" style="flex:1"><label>Min withdrawal</label><input class="inp num" data-f="min" inputmode="decimal" value="'+x.min+'"></div><div class="fld" style="flex:1"><label>Fee</label><input class="inp num" data-f="fee" inputmode="decimal" value="'+x.fee+'"></div></div></details>'})});
- return '<form id="sf" novalidate class="col"><section class="card"><h2>USDT BEP20 withdrawals</h2><label class="chk"><input type="checkbox" id="autoOn"'+(s.autoOn?' checked':'')+'> Send automatically</label>'+'<p class="note">No limit on the amount. USDT on BEP20 is sent automatically; every other coin waits for you to send it and enter the transaction hash.</p>'+fl('sweepMin','Smallest balance to collect (USDT value)',s.sweepMin)+'</section>'+
+ return '<form id="sf" novalidate class="col"><section class="card"><h2>USDT BEP20 withdrawals</h2><label class="chk"><input type="checkbox" id="autoOn"'+(s.autoOn?' checked':'')+'> Send automatically</label>'+'<p class="note">USDT and enabled SWC use BEP20 only. Other coin deposits and withdrawals are disabled. BNB is used for gas only.</p>'+fl('sweepMin','Smallest balance to collect (USDT value)',s.sweepMin)+'</section>'+
  '<section class="card"><h2>SuperNode and referrals</h2>'+fl('nodePrice','Share price (USDT)',s.nodePrice)+'<p class="note">The reward is not fixed: each day\'s pool is shared by the '+ni(NODE.cap)+' shares sold.</p>'+fl('nodeRef','Referral bonus on share purchases (%)',s.nodeRef)+fl('wdLimit','Withdrawals per user per day',s.wdLimit)+'</section>'+
- '<section class="card"><h2>Thông tin SWC công khai</h2><div class="fld"><label for="swcContract">Địa chỉ hợp đồng SWC · BEP20</label><input class="inp" id="swcContract" value="'+esc(s.swcContract||'')+'" placeholder="Chưa công bố" autocomplete="off"></div><div class="fld"><label for="swcListingDate">Ngày niêm yết dự kiến (00:00 UTC)</label><input class="inp" id="swcListingDate" type="date" min="2027-02-26" value="'+esc(s.swcListingDate||'')+'"></div><p class="note">Để trống nếu chưa công bố. Hiển thị trên trang chủ, sách trắng và Roadmap. Shares được chốt tại 00:00 UTC ngày niêm yết; SWC được phân bổ hàng ngày trong 12 tháng. Ngày đã chốt không thể sửa. Không tự mở nạp/rút SWC trên chuỗi.</p></section>'+
+ '<section class="card"><h2>Public SWC information</h2><div class="fld"><label for="swcContract">SWC contract address · BEP20</label><input class="inp" id="swcContract" value="'+esc(s.swcContract||'')+'" placeholder="Not yet announced" autocomplete="off"></div><div class="fld"><label for="swcListingDate">Planned listing date (00:00 UTC)</label><input class="inp" id="swcListingDate" type="date" min="2027-02-26" value="'+esc(s.swcListingDate||'')+'"></div><p class="note">Leave blank if not yet announced. Shown on the homepage, Whitepaper and Roadmap. Shares are snapshotted at 00:00 UTC on listing day; SWC is allocated daily for 12 months. A snapshot date cannot be changed. Saving a verified contract enables BEP20 transfers.</p></section>'+
  '<section class="card"><h2>Withdrawal fees</h2>'+nets+'</section><div class="err" id="se"></div><button class="btn pri block lg" type="submit">Save settings</button></form>';
 }
 function mountSettings(){
@@ -1694,28 +1685,28 @@ function mountSettings(){
   e.preventDefault();var values={autoOn:f0.querySelector('#autoOn').checked,swcContract:f0.querySelector('#swcContract').value.trim(),swcListingDate:f0.querySelector('#swcListingDate').value},wd={};
   f0.querySelectorAll('[data-s]').forEach(function(i){values[i.dataset.s]=Number(i.value)});
   f0.querySelectorAll('.anet').forEach(function(d){wd[d.dataset.key]={min:Number(d.querySelector('[data-f=min]').value),fee:Number(d.querySelector('[data-f=fee]').value)}});
-  adminDo('settings',{values:values,wd:wd},'Settings saved',function(msg){f0.querySelector('#se').textContent=msg});
+  systemDo('settings',{values:values,wd:wd},'Settings saved',function(msg){f0.querySelector('#se').textContent=msg});
  });
 }
-function adminGate(setup){
+function systemGate(setup){
  var first=!setup;
  var inp=function(id,ph,type,ac){return '<input class="inp" id="'+id+'" type="'+type+'" placeholder="'+ph+'" aria-label="'+ph+'" autocomplete="'+ac+'" spellcheck="false" autocapitalize="off">'};
- $('#app').innerHTML='<div class="agate"><form class="card" id="ag" novalidate><img src="'+LOGO+'" alt=""><h1>SEN Admin</h1><p class="mut">'+(first?'First-time setup. The 12 words fix the admin wallet and cannot be changed later.':'Enter the admin password.')+'</p>'+
- (first?inp('at','Setup token (from the server .env)','password','off'):'')+inp('ap','Password','password',first?'new-password':'current-password')+(first?inp('ap2','Repeat password','password','new-password')+inp('aw','12-word recovery phrase of the admin wallet','password','off')+'<p class="note" style="margin:0">Use a new wallet made only for this system, and keep only what you need for withdrawals in it.</p>':'')+
+ $('#app').innerHTML='<div class="agate"><form class="card" id="ag" novalidate><img src="'+LOGO+'" alt=""><h1>SEN System</h1><p class="mut">'+(first?'First-time setup. The 12 words fix the system wallet and cannot be changed later.':'Enter the system password.')+'</p>'+
+ (first?inp('at','Setup token (from the server .env)','password','off'):'')+inp('ap','Password','password',first?'new-password':'current-password')+(first?inp('ap2','Repeat password','password','new-password')+inp('aw','12-word recovery phrase of the system wallet','password','off')+'<p class="note" style="margin:0">Use a new wallet made only for this system, and keep only what you need for withdrawals in it.</p>':'')+
  '<div class="err" id="ae"></div><button class="btn pri block lg" type="submit">'+(first?'Set up and enter':'Log in')+'</button><a href="#" class="lbl">← Back to the site</a></form></div>';
  $('#ag').addEventListener('submit',function(e){
   e.preventDefault();var er=$('#ae');er.textContent='';
   if(first&&$('#ap').value!==$('#ap2').value){er.textContent='Passwords do not match.';return}
-  api(first?'/api/admin/setup':'/api/admin/login',first?{token:$('#at').value,password:$('#ap').value,phrase:$('#aw').value}:{password:$('#ap').value})
-   .then(function(){return adminLoad()}).then(adminDraw).catch(function(x){er.textContent=x.message});
+  api(first?'/api/system/setup':'/api/system/login',first?{token:$('#at').value,password:$('#ap').value,phrase:$('#aw').value}:{password:$('#ap').value})
+   .then(function(){return systemLoad()}).then(systemDraw).catch(function(x){er.textContent=x.message});
  });
 }
 var ANAV=[['home','Overview',ICO.home],['req','Requests',ICO.tasks],['users','Users',ICO.refer],['tasks','Tasks','<path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/>'],['set','Settings','<path d="M4 7h10M18 7h2M4 17h2M10 17h10M16 5v4M8 15v4"/>']];
-function adminDraw(){
- if(location.hash!=='#admin'||!ADM)return;
+function systemDraw(){
+ if(location.hash!=='#system'||!ADM)return;
  var P=pendingList(),n=P.wd.length+P.task.length,y=window.scrollY;
  var body={home:aHome,req:aRequests,users:aUsers,tasks:aTasks,set:aSettings}[ATAB]();
- $('#app').innerHTML=brand('<div class="adm"><header class="mhead"><img src="'+LOGO+'" alt=""><div class="grow"><span class="lbl">SEN Admin</span><b>'+ANAV.filter(function(a){return a[0]===ATAB})[0][1]+'</b></div><button class="btn sm" data-adm="out" type="button">Log out</button></header>'+
+ $('#app').innerHTML=brand('<div class="adm"><header class="mhead"><img src="'+LOGO+'" alt=""><div class="grow"><span class="lbl">SEN System</span><b>'+ANAV.filter(function(a){return a[0]===ATAB})[0][1]+'</b></div><button class="btn sm" data-adm="out" type="button">Log out</button></header>'+
  '<nav class="anav">'+ANAV.map(function(a){return '<button type="button" data-adm="tab" data-k="'+a[0]+'" class="'+(ATAB===a[0]?'on':'')+'">'+svgi(a[2])+'<span>'+a[1]+'</span>'+(a[0]==='req'&&n?'<em class="badge">'+n+'</em>':'')+'</button>'}).join('')+'</nav><main class="amain">'+body+'</main></div>');
  window.scrollTo(0,y);
  if(ATAB==='set')mountSettings();
@@ -1724,29 +1715,29 @@ function adminDraw(){
 document.addEventListener('click',function(e){
  var b=e.target.closest('[data-adm]');if(!b||!ADM)return;
  var a=b.dataset.adm,k=b.dataset.k,u=b.dataset.u,r=b.dataset.r;
- if(a==='tab'){ATAB=k;window.scrollTo(0,0);adminDraw()}
- else if(a==='goreq'){ATAB='req';AREQ=k;adminDraw()}
- else if(a==='req'){AREQ=k;adminDraw()}
- else if(a==='out')api('/api/admin/logout',{}).then(function(){ADM=null;adminView()});
+ if(a==='tab'){ATAB=k;window.scrollTo(0,0);systemDraw()}
+ else if(a==='goreq'){ATAB='req';AREQ=k;systemDraw()}
+ else if(a==='req'){AREQ=k;systemDraw()}
+ else if(a==='out')api('/api/system/logout',{}).then(function(){ADM=null;systemView()});
  else if(a==='copy')copyText(b.dataset.v,b.parentNode);
  else if(a==='user')userModal(u);
  else if(a==='tedit')taskEdit(b.dataset.id);
- else if(a==='ttoggle')adminDo('toggleTask',{id:b.dataset.id},'Task updated');
- else if(a==='sweep')askModal('Collect USDT','The system sends a little BNB for gas to each wallet, then moves its USDT to the admin wallet. User balances do not change.','','','Start collecting',function(v,fail){adminDo('sweep',{},'Collection started',fail)});
- else if(a==='no')askModal('Reject request','The user sees this reason','Reason','','Reject',function(v,fail){if(k==='wd')adminDo('rejectWd',{uid:u,ref:r,reason:v},'Rejected and refunded',fail);else adminDo('task',{uid:u,id:r,approve:false,reason:v},'Task rejected',fail)});
+ else if(a==='ttoggle')systemDo('toggleTask',{id:b.dataset.id},'Task updated');
+ else if(a==='sweep')askModal('Collect USDT','The system sends a little BNB for gas to each wallet, then moves its USDT to the system wallet. User balances do not change.','','','Start collecting',function(v,fail){systemDo('sweep',{},'Collection started',fail)});
+ else if(a==='no')askModal('Reject request','The user sees this reason','Reason','','Reject',function(v,fail){if(k==='wd')systemDo('rejectWd',{uid:u,ref:r,reason:v},'Rejected and refunded',fail);else systemDo('task',{uid:u,id:r,approve:false,reason:v},'Task rejected',fail)});
  else if(a==='ok'){
-  if(k==='task')adminDo('task',{uid:u,id:r,approve:true},'Task approved and paid');
+  if(k==='task')systemDo('task',{uid:u,id:r,approve:true},'Task approved and paid');
   else{var p=pendingList().wd.filter(function(w){return w.u.id===u&&w.x.ref===r})[0];if(!p)return;
-   if(isAutoNet(p.x))askModal('Send '+p.x.send+' USDT','To '+esc(p.x.to),'','','Approve and send',function(v,fail){adminDo('approveWd',{uid:u,ref:r},'Queued for sending',fail)});
-   else askModal('Confirm withdrawal','Send the coins first, then record the transaction hash','Transaction hash','','Mark as sent',function(v,fail){adminDo('approveWd',{uid:u,ref:r,hash:v},'Marked as sent',fail)});
+   if(isAutoNet(p.x))askModal('Send '+p.x.send+' '+p.x.coin,'To '+esc(p.x.to),'','','Approve and send',function(v,fail){systemDo('approveWd',{uid:u,ref:r},'Queued for sending',fail)});
+   else askModal('Confirm withdrawal','Send the coins first, then record the transaction hash','Transaction hash','','Mark as sent',function(v,fail){systemDo('approveWd',{uid:u,ref:r,hash:v},'Marked as sent',fail)});
   }
  }
 });
-function render(){if(!wsStarted){wsStarted=true;wsConnect()}if(location.hash==='#admin'){adminView();return}if(!S){landing();return}shell()}
+function render(){if(!wsStarted){wsStarted=true;wsConnect()}if(location.hash==='#system'){systemView();return}if(!S){landing();return}shell()}
 
 document.addEventListener('click',function(e){
  var au=e.target.closest('[data-auth]');if(au){authModal(au.dataset.auth);return}
- var b=e.target.closest('[data-act]');if(!b||!S||location.hash==='#admin')return;
+ var b=e.target.closest('[data-act]');if(!b||!S||location.hash==='#system')return;
  var a=b.dataset.act;
  if(a==='deposit')b.dataset.coin?coinModal(b.dataset.coin,'dep'):pickModal('dep');
  else if(a==='withdraw')b.dataset.coin?coinModal(b.dataset.coin,'wd'):pickModal('wd');
@@ -1771,10 +1762,11 @@ document.addEventListener('click',function(e){
  else if(a==='refqr')refQr();
 });
 document.addEventListener('keydown',function(e){if(e.key!=='Enter'&&e.key!==' ')return;var r=e.target.closest&&e.target.closest('.crow[data-act=coin],.row[data-act=tx]');if(r&&e.target===r){e.preventDefault();r.click()}});
-var wasAdmin=location.hash==='#admin';
-window.addEventListener('hashchange',function(){var adm=location.hash==='#admin';if(adm||wasAdmin||S){closeModal();render();window.scrollTo(0,0)}wasAdmin=adm});
+if(location.hash==='#admin')location.replace('#system');
+var wasSystem=location.hash==='#system';
+window.addEventListener('hashchange',function(){var adm=location.hash==='#system';if(adm||wasSystem||S){closeModal();render();window.scrollTo(0,0)}wasSystem=adm});
 if(DESK.addEventListener)DESK.addEventListener('change',function(){render()});
-api('/api/state').then(function(j){applyState(j);render();if(REF_IN&&!S&&location.hash!=='#admin')authModal('reg')},function(e){$('#app').innerHTML='<div class="agate"><div class="card">'+esc(e.message)+'. Open this page through the SEN Wallet server.</div></div>'});
+api('/api/state').then(function(j){applyState(j);render();if(REF_IN&&!S&&location.hash!=='#system')authModal('reg')},function(e){$('#app').innerHTML='<div class="agate"><div class="card">'+esc(e.message)+'. Open this page through the SEN Wallet server.</div></div>'});
 setInterval(poll,5000);
 setInterval(tickCd,1000);
 setInterval(nodeTick,1000);

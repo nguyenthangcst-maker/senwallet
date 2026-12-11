@@ -36,7 +36,7 @@ export function distributeSWC(db, now = Date.now()) {
     if (delta <= 0) continue;
     move(u, 'SWC', delta / UNITS);
     allocation.paidUnits = due;
-    addTx(u, { type: 'swc-vesting', coin: 'SWC', amt: delta / UNITS, title: 'Phân bổ SWC cho shares đã chốt', meta: { 'Ngày chốt': v.date, Shares: allocation.shares, 'Tổng shares đã chốt': v.totalShares, 'Ngày đã phân bổ': elapsed + '/' + v.days } });
+    addTx(u, { type: 'swc-vesting', coin: 'SWC', amt: delta / UNITS, title: 'SWC snapshot allocation', meta: { 'Snapshot date': v.date, Shares: allocation.shares, 'Total snapshot shares': v.totalShares, 'Days allocated': elapsed + '/' + v.days } });
     changed = true;
   }
   return changed;

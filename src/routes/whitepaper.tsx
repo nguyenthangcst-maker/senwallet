@@ -4,10 +4,10 @@ import { renderDocument } from "../server/sen/documents.server.js";
 
 export const Route = createFileRoute("/whitepaper")({
   head: () => ({ meta: [
-    { title: "Sách trắng SWC | SEN Wallet" },
-    { name: "description", content: "Tổng cung 500.000 SWC, phân bổ và Public Sale 01–25/02/2027." },
-    { property: "og:title", content: "Sách trắng SWC | SEN Wallet" },
-    { property: "og:description", content: "Kế hoạch SWC và phân bổ cho người nắm giữ shares." },
+    { title: "SWC Whitepaper | SEN Wallet" },
+    { name: "description", content: "500,000 SWC total supply, allocation and Public Sale on 01–25 February 2027." },
+    { property: "og:title", content: "SWC Whitepaper | SEN Wallet" },
+    { property: "og:description", content: "SWC plan and share holder allocation." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),

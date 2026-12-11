@@ -4,10 +4,10 @@ import { renderDocument } from "../server/sen/documents.server.js";
 
 export const Route = createFileRoute("/roadmap")({
   head: () => ({ meta: [
-    { title: "Roadmap công khai | SEN Wallet" },
-    { name: "description", content: "Public Sale SWC 01–25/02/2027 và kế hoạch phân bổ trong 12 tháng sau niêm yết." },
-    { property: "og:title", content: "Roadmap công khai | SEN Wallet" },
-    { property: "og:description", content: "Các mốc công khai của SEN Wallet Coin." },
+    { title: "Public Roadmap | SEN Wallet" },
+    { name: "description", content: "SWC Public Sale on 01–25 February 2027 and allocation for 12 months after listing." },
+    { property: "og:title", content: "Public Roadmap | SEN Wallet" },
+    { property: "og:description", content: "Public milestones for SEN Wallet Coin." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary" },
   ] }),
