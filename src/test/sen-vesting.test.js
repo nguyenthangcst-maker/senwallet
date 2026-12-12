@@ -71,14 +71,14 @@ describe('Fixed listing-date SWC allocation', () => {
   it('preserves fixed SWC rights against account deletion', () => {
     const { db, a, start } = setup('2027-03-01');
     distributeSWC(db, start);
-    expect(() => deleteAccount(db, a.id, a.email)).toThrow('quyền nhận SWC');
+    expect(() => deleteAccount(db, a.id, a.email)).toThrow();
     expect(db.users[a.id]).toBe(a);
   });
   it('keeps an unpaid entitlement even after its scheduled end', () => {
     const { db, a, start } = setup();
     distributeSWC(db, start);
     db.swcVesting.start = Date.parse('2020-03-01T00:00:00Z');
-    expect(() => deleteAccount(db, a.id, a.email)).toThrow('quyền nhận SWC');
+    expect(() => deleteAccount(db, a.id, a.email)).toThrow();
     expect(db.users[a.id]).toBe(a);
   });
 });

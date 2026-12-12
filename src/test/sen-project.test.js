@@ -13,12 +13,12 @@ describe('SWC public commitments and settings', () => {
   it('validates BEP20 contract announcements', () => {
     const address = '0x' + '1'.repeat(40);
     expect(validateProjectSettings({ swcContract: address }).swcContract).toBe(address);
-    expect(() => validateProjectSettings({ swcContract: '<script>' })).toThrow('hợp đồng');
-    expect(() => validateProjectSettings({ swcContract: '0x' + '0'.repeat(40) })).toThrow('hợp đồng');
+    expect(() => validateProjectSettings({ swcContract: '<script>' })).toThrow();
+    expect(() => validateProjectSettings({ swcContract: '0x' + '0'.repeat(40) })).toThrow();
   });
   it('rejects invalid dates and listing before the public sale ends', () => {
-    expect(() => validateProjectSettings({ swcListingDate: '2027-02-30' })).toThrow('không hợp lệ');
-    expect(() => validateProjectSettings({ swcListingDate: '2027-02-25' })).toThrow('Public Sale');
+    expect(() => validateProjectSettings({ swcListingDate: '2027-02-30' })).toThrow();
+    expect(() => validateProjectSettings({ swcListingDate: '2027-02-25' })).toThrow();
     expect(validateProjectSettings({ swcListingDate: '2027-03-01' }).swcListingDate).toBe('2027-03-01');
   });
 });

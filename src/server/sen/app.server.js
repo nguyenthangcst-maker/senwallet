@@ -123,7 +123,7 @@ function makeHandlers(db, req, out) {
     if (!adm) delete st.src;
     return { ...st, swapFee: core.SWAP_FEE, pending: u ? core.r8(u.node.shares * Math.max(0, core.pool(db).acc - (u.node.debt ?? core.pool(db).acc))) : 0 };
   };
-  const publicSettings = () => ({ ...db.settings, tasks: db.settings.tasks.filter((x) => !x.off).map(({ code, ...x }) => x) });
+  const publicSettings = () => ({ ...db.settings, tasks: db.settings.tasks.filter((x) => !x.off).map(({ code, rewardToken, ...x }) => x) });
   function userState(u) {
     const base = { settings: publicSettings(), totalShares: core.totalShares(db), hasAdmin: !!db.admin, node: nodeInfo(u) };
     if (!u) return { ...base, me: null };
@@ -203,6 +203,7 @@ function makeHandlers(db, req, out) {
       }
       need(v.nodePrice > 0 && v.nodeRef <= 100 && v.sweepMin >= 1, 'Check share price, referral % and minimum to collect (1 or more).');
       for (const r of Object.values(wd || {})) need(r.min >= 0 && r.fee >= 0, 'Check minimums and fees.');
+      need(project.swcContract === (s.swcContract || '') || !core.users(db).some((u) => u.tx.some((t) => t.coin === 'SWC' && t.type === 'withdraw' && t.st === 'pending')), 'Resolve pending SWC withdrawals before changing the contract.');
       if (project.swcContract && project.swcContract !== s.swcContract) {
         const C = chain();
         try { project.swcDecimals = await C.tokenDecimals(project.swcContract); project.swcDepositStart = await C.currentBlock(); } catch { throw new Fail('The SWC contract could not be verified on BEP20. Check the address and try again.'); }
@@ -215,7 +216,7 @@ function makeHandlers(db, req, out) {
       need(!S.running, 'Collection is already running.');
       // the background tick works through this queue one wallet at a time
       Object.assign(S, { running: true, done: 0, total: 0, moved: 0, errors: [], queue: null, cur: null });
-      log('Started collecting USDT to the admin wallet');
+      log('Started collecting USDT to the system wallet');
     },
   };
   return { log, login, logout, session, userOf, userState, adminState, adminOps, view };
@@ -276,7 +277,7 @@ async function api(req, url, body, ip) {
         let address;
         try { address = chain().addressOf(phrase); } catch { throw new Fail('This is not a valid recovery phrase.'); }
         db.admin = { passHash: hashPass(String(body.password)), address, box: seal(phrase) };
-        h.log('Admin wallet set: ' + address);
+        h.log('System wallet set: ' + address);
         h.login('senadm', { admin: true }, ADMIN_MS); save();
         return { setup: true, ok: true };
       }
@@ -287,7 +288,7 @@ async function api(req, url, body, ip) {
         return { setup: true, ok: true };
       }
       need(url.startsWith('/api/admin/'), 'Not found.');
-      need(h.session('senadm')?.admin === true, 'Admin login required.');
+      need(h.session('senadm')?.admin === true, 'System login required.');
       if (url === '/api/admin/state') return h.adminState();
       if (url === '/api/admin/logout') { h.logout('senadm'); save(); return { setup: true, ok: false }; }
       if (url === '/api/admin/phrase') {
@@ -345,7 +346,7 @@ async function stepWithdraw() {
       if ((await C.nonceMined(db.admin.address)) > x.nonce) {
         r = await C.receipt(x.hash);
         if (!r) {
-          await mutate((d, ctx) => { const t = findTx(d, u.id, x.ref); if (t && t.st === 'pending' && t.hash === x.hash) { t.stuck = true; t.meta.Processing = 'Needs admin check'; d.log.unshift({ at: Date.now(), msg: 'Withdrawal ' + x.ref + ' needs a manual check' }); ctx.save(); } });
+          await mutate((d, ctx) => { const t = findTx(d, u.id, x.ref); if (t && t.st === 'pending' && t.hash === x.hash) { t.stuck = true; t.meta.Processing = 'Needs System check'; d.log.unshift({ at: Date.now(), msg: 'Withdrawal ' + x.ref + ' needs a manual check' }); ctx.save(); } });
           return;
         }
       } else { await C.broadcast(x.raw).catch(() => {}); return; }
@@ -361,11 +362,11 @@ async function stepWithdraw() {
     });
     return;
   }
-  const next = withdrawals(db).find((w) => !w.x.raw && !w.x.stuck);
+  const next = withdrawals(db).find((w) => !w.x.raw && !w.x.stuck && core.transferEnabled(db, w.x.coin, w.x.net));
   if (!next) { if (db.hot?.error) await setHot({ error: '' }); return; }
   const { u, x } = next;
   const [have, bnb, gas] = [await C.balance(x.coin, db.admin.address), await C.balance('BNB', db.admin.address), await C.gasNeeded()];
-  if (have < x.send || bnb < gas + (x.coin === 'BNB' ? x.send : 0)) { await setHot({ error: `Admin wallet needs more ${have < x.send ? x.coin : 'BNB'} to send withdrawals` }); return; }
+  if (have < x.send || bnb < gas + (x.coin === 'BNB' ? x.send : 0)) { await setHot({ error: `System wallet needs more ${have < x.send ? x.coin : 'BNB'} to send withdrawals` }); return; }
   const signed = await C.signTransfer(open(db.admin.box), x.coin, x.to, x.send);
   // written to the ledger BEFORE sending, so a retry can never pay twice
   const ok = await mutate((d, ctx) => {
@@ -391,7 +392,7 @@ async function scanDeposits() {
     for (const dep of list) {
       const u = byAddress.get(dep.to.toLowerCase()), min = core.DEPOSIT_MIN[dep.coin];
       if (!u || d.seen[dep.key] || !core.transferEnabled(d, dep.coin) || !(dep.amount >= (dep.coin === 'SWC' ? 0.01 : min))) continue;
-      if (dep.coin === 'SWC' && !(dep.block > d.settings.swcDepositStart)) continue;
+      if (dep.coin === 'SWC' && (d.settings.swcContract !== db.settings.swcContract || !(dep.block > d.settings.swcDepositStart))) continue;
       if (d.admin && dep.from.toLowerCase() === d.admin.address.toLowerCase()) continue; // never credit our own transfers (gas top-ups)
       d.seen[dep.key] = Date.now();
       core.creditDeposit(u, dep);
@@ -435,7 +436,7 @@ async function stepSweep() {
     const errors = [];
     for (const u of core.users(db)) {
       let any = false;
-      for (const sym of C.symbols) {
+      for (const sym of C.symbols.filter((sym) => core.transferEnabled(db, sym))) {
         try { const amount = await C.balance(sym, u.wallet.address), p = price(sym); if (p && amount * p >= db.settings.sweepMin) any = true; }
         catch (e) { errors.push(u.email + ' ' + sym + ': ' + e.message); }
       }
@@ -463,7 +464,7 @@ async function stepSweep() {
   try {
     const gas = await C.gasNeeded();
     const items = [];
-    for (const sym of C.symbols) { const amount = await C.balance(sym, address), p = price(sym); if (p && amount * p >= db.settings.sweepMin) items.push({ sym, amount, value: amount * p }); }
+    for (const sym of C.symbols.filter((sym) => core.transferEnabled(db, sym))) { const amount = await C.balance(sym, address), p = price(sym); if (p && amount * p >= db.settings.sweepMin) items.push({ sym, amount, value: amount * p }); }
     const tokens = items.filter((i) => i.sym !== 'BNB');
     if (cur.phase === 'gas') {
       const required = core.r8(gas * (tokens.length + 1)), have = await C.balance('BNB', address);

@@ -57,3 +57,9 @@ Common findings:
 - Account deletion is validated in `accounts.js` and authenticated in the admin API; require empty ledger/on-chain balances, resolved pending work and no unpaid fixed SWC rights. Why: deleting a custodial account must not lose funds or break transfers.
 - SWC listing-date snapshots and daily vesting live in `vesting.js` inside the versioned ledger, run before API mutations and in the reward tick; use integer-unit cumulative entitlements over 12 calendar months. Why: post-listing purchases cannot change rights, and retries cannot double-pay.
 - Fixed public whitepaper/roadmap pages use `documents.server.js` and expose only whitelisted project settings. Why: public project information must never include the private ledger.
+
+- Shortlink reward tokens are secret final URLs exposed only in System task settings; `/reward` claims require the wallet session and a started task. Why: a URL visit must not reward an anonymous caller or disclose all task destinations.
+- App identity claims live in the versioned ledger, hashed per task/field/normalized identity; approval keeps reservations and rejection releases them. Why: concurrent submissions must never pay the same task identity twice.
+- Gate new transfers and deposit credits by USDT or the saved SWC contract; verify token decimals and activation block, preserve already signed transfers. Why: closed coins and historical SWC transfers must not create new credits.
+- Public documents reuse the existing SEN logo and landing palette; all fixed application copy is English with System wording. Why: global users need consistent branding and language.
+- Calculate APY from the last 365 closed UTC days and retain up to 365 daily pool records. Why: Wallet and SuperNode must share one trailing average.

@@ -10,7 +10,7 @@ const MAX_SHARES = 5000, SWAP_FEE = 0.01, TASK_POOL_MULT = 2;
 const NETS = { bep: { label: 'BEP20 (BSC)', re: /^0x[a-fA-F0-9]{40}$/ } };
 const c = (sym, dp, nets) => ({ sym, dp, nets });
 const n = (net, min, fee) => ({ n: net, min, fee });
-// SWC is internal only. STRK has no official BEP20 contract, so it has no network either.
+// SWC networks are enabled dynamically by the saved contract. STRK has no official BEP20 contract, so it has no network either.
 const COINS = [c('USDT', 4, [n('bep', 0, 0.01)]), c('TRX', 2, [n('bep', 10, 1)]), c('BNB', 5, [n('bep', 0.01, 0.0005)]), c('DOGE', 2, [n('bep', 20, 4)]), c('ETH', 6, [n('bep', 0.005, 0.002)]), c('BTC', 8, [n('bep', 0.0005, 0.0002)]), c('SOL', 4, [n('bep', 0.05, 0.01)]), c('LTC', 6, [n('bep', 0.05, 0.001)]), c('STRK', 4, []), c('SWC', 2, [])];
 // smallest deposit that is credited (anything below is treated as dust and ignored)
 const DEPOSIT_MIN = { USDT: 0.01, TRX: 1, BNB: 0.0001, DOGE: 1, ETH: 0.0001, BTC: 0.00001, SOL: 0.001, LTC: 0.001 };
@@ -110,7 +110,7 @@ function poolAdd(db, amount, src, now = Date.now()) {
   const P = pool(db);
   P.total = r8(P.total + v); P.src[src] = r8((P.src[src] || 0) + v); P.day.v = r8(P.day.v + v);
 }
-/* APY follows the last daily payout per share, so it changes every day (before the first payout: today's estimate) */
+/* Trailing 365 closed UTC days; missing daily records contribute zero, never a yesterday-only estimate. */
 function poolStats(db, now = Date.now()) {
   const P = pool(db), sold = totalShares(db), price = db.settings.nodePrice;
   const today = r8((P.day.k === utcDay(now) ? P.day.v : 0) + P.hold), est = sold > 0 ? today / sold : 0;
@@ -172,12 +172,16 @@ const actions = {
     addTx(u, { type: 'checkin', title: 'Daily check-in, day ' + u.checkin.streak });
   },
   link(db, u, { type, handle }) {
-    need(TYPES[type] && type !== 'shortlink', 'Unknown platform.');
+    need(TYPES[type] && type !== 'shortlink' && type !== 'app', 'Unknown platform.');
     const v = String(handle || '').trim();
     if (!v) delete u.linked[type]; else { need(v.length >= 3 && v.length <= 60, 'Enter a valid username.'); u.linked[type] = v; }
   },
   startTask(db, u, { id }) {
-    need(db.settings.tasks.some((x) => x.id === id && !x.off && x.type === 'shortlink'), 'Task not available.');
+    const task = db.settings.tasks.find((x) => x.id === id && !x.off && x.type === 'shortlink');
+    need(task, 'Task not available.');
+    need(task.url, 'This shortlink has not been configured yet.');
+    const previous = u.tasks[id];
+    need(!previous || (previous.st === 'done' && task.cool && Date.now() >= previous.at + task.cool), 'This task is not open yet.');
     u.started = { id, at: Date.now() };
   },
   task(db, u, { id, verification }) {
@@ -241,6 +245,7 @@ const actions = {
     need(transferEnabled(db, coin, net), 'Deposits and withdrawals are only available for USDT and enabled SWC on BEP20.');
     const rule = netRule(db, coin, net), N = NETS[net], a = r8(Number(amount)), to = String(address || '').trim(), s = db.settings;
     need(N.re.test(to), 'Invalid address for ' + N.label + '.');
+    if (coin === 'SWC') { const factor = 10 ** Math.min(8, s.swcDecimals ?? 18); need(Math.abs(a * factor - Math.round(a * factor)) < 0.000001, 'Amount exceeds SWC token precision.'); }
     need(a > 0 && a >= rule.min, 'Minimum withdrawal is ' + rule.min + ' ' + coin + '.');
     need(feeSwc || a > rule.fee, 'Amount must be greater than the fee.');
     need(a <= bal(u, coin), 'Insufficient balance.');

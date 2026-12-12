@@ -681,7 +681,7 @@ var SWAP_FEE=.01;
 function nodeState(){if(!S.node)S.node={shares:0,last:''};return S.node}
 function nodeInfo(){return DB.node||{cap:5000,sold:0,left:5000,total:0,today:0,perShareToday:0,perShareLast:0,apy:0,days:[],pending:0,nextPayout:0}}
 function nodeTotal(){return DB.total}
-/* profit per share per day: today's so far or yesterday's, whichever is higher. APY follows it, so it changes every day. */
+/* Server-calculated trailing 365-day average APY. */
 function nodeApy(){return nodeInfo().apy}
 var NODE_ICON='<svg width="42" height="42" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="ngd" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd04a"/><stop offset="1" stop-color="#d99a00"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#ngd)"/><g fill="none" stroke="#1a1400" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path d="M20 8.500l10 5.500v12l-10 5.500L10 26V14z"/><path d="M20 20v11.500M10 14l10 6 10-6"/></g></svg>';
 function nodeLive(){
@@ -1174,7 +1174,7 @@ function taskModal(id){
   openModal(head(esc(t.name))+top+rew+'<button class="btn pri block" id="start" style="margin-top:16px">Start shortlink</button><p class="note">Complete the shortlink steps. Its final reward link credits your signed-in account automatically. Keep this account signed in.</p><div class="err" id="te"></div>',function(m){
    m.querySelector('#start').addEventListener('click',function(){
     var win=window.open('about:blank','_blank');
-    act('startTask',{id:t.id},function(msg){if(win)win.close();m.querySelector('#te').textContent=msg}).then(function(r){if(!r)return;var target=t.url||('/reward?token='+encodeURIComponent(t.rewardToken));if(win){win.opener=null;win.location=target}else location.href=target});
+    act('startTask',{id:t.id},function(msg){if(win)win.close();m.querySelector('#te').textContent=msg}).then(function(r){if(!r)return;var target=t.url;if(win){win.opener=null;win.location=target}else location.href=target});
    });
   });return;
  }
@@ -1604,7 +1604,7 @@ function aRequests(){
 function walletCard(){
  var w=ADM.wallet,s=ADM.sweep;
  return '<section class="card"><div class="sw-h"><h2 style="margin:0">System wallet</h2><span class="chip '+(DB.settings.autoOn?'ok':'no')+'">'+(DB.settings.autoOn?'Auto withdraw on':'Auto withdraw off')+'</span></div>'+kv('Address',w.address,true)+Object.keys(w.tokens||{}).map(function(k){return kv(k==='BNB'?'BNB (gas only)':k,f(w.tokens[k],k==='BNB'?5:k==='BTC'?8:4))}).join('')+(w.error?'<p class="err">'+esc(w.error)+'</p>':'')+
- '<button class="btn pri block" data-adm="sweep" type="button" style="margin-top:10px"'+(s.running?' disabled':'')+'>'+(s.running?'Collecting '+s.done+' / '+s.total+'…':'Collect all coins to system wallet')+'</button>'+
+ '<button class="btn pri block" data-adm="sweep" type="button" style="margin-top:10px"'+(s.running?' disabled':'')+'>'+(s.running?'Collecting '+s.done+' / '+s.total+'…':'Collect supported tokens to system wallet')+'</button>'+
  (!s.running&&s.total+s.errors.length?'<p class="note">Last run: '+f(s.moved,2)+' USDT value from '+(s.done-s.errors.length)+' wallet(s).</p>':'')+s.errors.slice(0,5).map(function(e){return '<p class="err">'+esc(e)+'</p>'}).join('')+'</section>';
 }
 function aHome(){
@@ -1673,7 +1673,7 @@ function aSettings(){
  var fl=function(i,l,v){return '<div class="fld"><label for="'+i+'">'+l+'</label><input class="inp num" id="'+i+'" data-s="'+i+'" inputmode="decimal" value="'+v+'"></div>'};
  var nets='';
  COINS.forEach(function(c){c.nets.forEach(function(x){var k=c.sym+':'+x.n;
-  nets+='<details class="anet" data-key="'+k+'"><summary>'+mk(c.sym)+'<span class="grow">'+sy(c.sym)+' · '+NETS[x.n].label+'</span><span class="chip '+(k==='USDT:bep'?'ok':'no')+'">'+(k==='USDT:bep'?'Automatic':'Manual')+'</span></summary><div class="inrow"><div class="fld" style="flex:1"><label>Min withdrawal</label><input class="inp num" data-f="min" inputmode="decimal" value="'+x.min+'"></div><div class="fld" style="flex:1"><label>Fee</label><input class="inp num" data-f="fee" inputmode="decimal" value="'+x.fee+'"></div></div></details>'})});
+  nets+='<details class="anet" data-key="'+k+'"><summary>'+mk(c.sym)+'<span class="grow">'+sy(c.sym)+' · '+NETS[x.n].label+'</span><span class="chip '+'ok'+'">'+'Automatic'+'</span></summary><div class="inrow"><div class="fld" style="flex:1"><label>Min withdrawal</label><input class="inp num" data-f="min" inputmode="decimal" value="'+x.min+'"></div><div class="fld" style="flex:1"><label>Fee</label><input class="inp num" data-f="fee" inputmode="decimal" value="'+x.fee+'"></div></div></details>'})});
  return '<form id="sf" novalidate class="col"><section class="card"><h2>USDT BEP20 withdrawals</h2><label class="chk"><input type="checkbox" id="autoOn"'+(s.autoOn?' checked':'')+'> Send automatically</label>'+'<p class="note">USDT and enabled SWC use BEP20 only. Other coin deposits and withdrawals are disabled. BNB is used for gas only.</p>'+fl('sweepMin','Smallest balance to collect (USDT value)',s.sweepMin)+'</section>'+
  '<section class="card"><h2>SuperNode and referrals</h2>'+fl('nodePrice','Share price (USDT)',s.nodePrice)+'<p class="note">The reward is not fixed: each day\'s pool is shared by the '+ni(NODE.cap)+' shares sold.</p>'+fl('nodeRef','Referral bonus on share purchases (%)',s.nodeRef)+fl('wdLimit','Withdrawals per user per day',s.wdLimit)+'</section>'+
  '<section class="card"><h2>Public SWC information</h2><div class="fld"><label for="swcContract">SWC contract address · BEP20</label><input class="inp" id="swcContract" value="'+esc(s.swcContract||'')+'" placeholder="Not yet announced" autocomplete="off"></div><div class="fld"><label for="swcListingDate">Planned listing date (00:00 UTC)</label><input class="inp" id="swcListingDate" type="date" min="2027-02-26" value="'+esc(s.swcListingDate||'')+'"></div><p class="note">Leave blank if not yet announced. Shown on the homepage, Whitepaper and Roadmap. Shares are snapshotted at 00:00 UTC on listing day; SWC is allocated daily for 12 months. A snapshot date cannot be changed. Saving a verified contract enables BEP20 transfers.</p></section>'+
