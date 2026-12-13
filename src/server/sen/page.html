@@ -1192,7 +1192,7 @@ function taskModal(id){
  '<div class="sum"><div><span class="mut">'+label+' account</span><b>'+esc(handle)+'</b></div></div>'+
  '<a class="btn block" style="display:block;text-align:center;text-decoration:none;margin-top:14px" href="'+esc(t.url||LINKS[t.type])+'" target="_blank" rel="noopener noreferrer">Open '+label+' to complete</a>'+
  '<button class="btn pri block" id="dn" style="margin-top:10px">I have completed it</button>'+
- '<p class="note">After you submit, the task is marked pending. The reward is paid once an system approves it.</p>',
+ '<p class="note">After you submit, the task is marked pending. The reward is paid once System approves it.</p>',
  function(m){m.querySelector('#dn').addEventListener('click',function(){
   act('task',{id:t.id}).then(function(r){if(!r)return;closeModal();toast('Submitted, awaiting approval','ok')});
  })});

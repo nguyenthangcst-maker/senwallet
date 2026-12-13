@@ -131,7 +131,7 @@ function makeHandlers(db, req, out) {
     return { ...base, me: view(u, db), friends };
   }
   const adminState = () => ({
-    users: core.users(db).map((u) => view(u, db)), settings: db.settings, log: db.log.slice(0, 50), totalShares: core.totalShares(db), node: nodeInfo(null, true),
+    users: core.users(db).map((u) => view(u, db)), settings: db.settings, log: db.log.slice(0, 50).map((entry) => ({ ...entry, msg: entry.msg.replace(/\badmin\b/gi, 'System') })), totalShares: core.totalShares(db), node: nodeInfo(null, true),
     wallet: { address: db.admin.address, ...db.hot }, sweep: db.sweepState,
   });
   const find = (uid, ref) => {

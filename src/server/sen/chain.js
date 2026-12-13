@@ -1,6 +1,6 @@
 
 /* Everything that touches the blockchain. Uses ethers v6 and NodeReal (https://nodereal.io) for BNB Smart Chain.
-   Only BEP20 is supported. SWC is internal and never appears here. */
+   Only BEP20 is supported. SWC transfers use the verified contract saved by System. */
 import { ethers } from 'ethers';
 
 const ABI = [

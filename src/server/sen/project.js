@@ -1,4 +1,4 @@
-/* Public SWC commitments; a contract announcement never enables transfers. */
+/* Public SWC commitments; a verified contract enables BEP20 transfers. */
 export const SWC_SUPPLY = 500000;
 export const SWC_ALLOCATIONS = [
   { name: 'Team', percent: 3 },
